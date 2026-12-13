@@ -1,0 +1,51 @@
+{ lib, machine }:
+let
+  basis = extra: lib.recursiveUpdate {
+    homelab.enable = true;
+    homelab.domein = "test.nl";
+    homelab.diensten.git = { sub = "git"; poort = 3000; auth = "oidc"; };
+    homelab.diensten.notities = { sub = "notities"; poort = 3001; auth = "forward"; };
+    homelab.diensten.uit = { enable = false; sub = "uit"; poort = 3002; };
+  } extra;
+  hosts = cfg: builtins.attrNames (machine (basis cfg)).services.caddy.virtualHosts;
+  vhost = cfg: naam: (machine (basis cfg)).services.caddy.virtualHosts.${naam};
+in
+lib.runTests {
+  testVhostVolgtDomein = {
+    expr = builtins.elem "http://git.test.nl" (hosts { });
+    expected = true;
+  };
+  testGeenStandaardDomeinMeer = {
+    expr = builtins.filter (h: lib.hasInfix "lab.barfu.nl" h) (hosts { });
+    expected = [ ];
+  };
+  testUitgezetteDienstGeenVhost = {
+    expr = builtins.filter (h: lib.hasInfix "uit." h) (hosts { });
+    expected = [ ];
+  };
+  testAchterProxyVertrouwtAlleenGateway = {
+    expr = lib.hasInfix "trusted_proxies static 10.9.9.9"
+      (machine (basis { homelab.tls.gatewayIp = "10.9.9.9"; })).services.caddy.globalConfig;
+    expected = true;
+  };
+  testForwardAuthOpForwardDienst = {
+    expr = lib.hasInfix "forward_auth" (vhost { } "http://notities.test.nl").extraConfig;
+    expected = true;
+  };
+  testGeenForwardAuthOpOidcDienst = {
+    expr = lib.hasInfix "forward_auth" (vhost { } "http://git.test.nl").extraConfig;
+    expected = false;
+  };
+  testLanPoortenOpen = {
+    expr = builtins.elem 2222 (machine (basis { homelab.diensten.git.lanPoorten = [ 2222 ]; })).networking.firewall.allowedTCPPorts;
+    expected = true;
+  };
+  testLanPoortenUitgezetteDienstDicht = {
+    expr = builtins.elem 2223 (machine (basis { homelab.diensten.uit.lanPoorten = [ 2223 ]; })).networking.firewall.allowedTCPPorts;
+    expected = false;
+  };
+  testAcmeDnsZonderHttpPrefix = {
+    expr = builtins.elem "git.test.nl" (hosts { homelab.tls.modus = "acme-dns"; });
+    expected = true;
+  };
+}

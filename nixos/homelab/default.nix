@@ -2,5 +2,6 @@
 {
   imports = [
     ./opties.nix
+    ./caddy.nix
   ];
 }

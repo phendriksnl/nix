@@ -10,9 +10,11 @@
     # Alleen voor NixOS-machines; devShells en homeModules gebruiken dit nooit.
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, disko, ... }:
     let
       lib = nixpkgs.lib;
       systemen = [ "x86_64-linux" "aarch64-linux" ];
@@ -60,6 +62,7 @@
         specialArgs = { inherit unstable-voor; };
         modules = [
           sops-nix.nixosModules.sops
+          disko.nixosModules.disko
           self.nixosModules.basis
           self.nixosModules.homelab
           { nixpkgs.config = config; }
@@ -67,8 +70,12 @@
         ];
       };
 
-      # Proxmox-backup-image (VMA) van de homelab-VM: nix build .#homelab-image
-      packages.x86_64-linux.homelab-image = self.nixosConfigurations.homelab.config.system.build.VMA;
+      # Installatie-ISO met sshd + sleutel: daarna nixos-anywhere (scripts/maak-vm.sh).
+      nixosConfigurations.installer = lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ ./nixos/installer.nix ];
+      };
+      packages.x86_64-linux.installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
 
       checks = forSystemen (system:
         let
@@ -80,7 +87,7 @@
 
           # Unit-tests van de homelab-modules (puur evaluatie).
           homelab-tests =
-            let fouten = (import ./tests/opties.nix { inherit lib; });
+            let fouten = import ./tests { inherit lib; homelabModule = self.nixosModules.homelab; };
             in pkgs.runCommand "homelab-tests" { } (
               if fouten == [ ] then "touch $out"
               else "echo ${lib.escapeShellArg (builtins.toJSON fouten)}; exit 1");
@@ -88,6 +95,11 @@
           # De homelab-VM moet evalueren (bouwen kan zonder KVM niet getest worden).
           homelab-eval = pkgs.writeText "homelab-eval"
             (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.toplevel.drvPath);
+          # Schijfindeling voor nixos-anywhere en de installatie-ISO moeten evalueren.
+          homelab-disko = pkgs.writeText "homelab-disko"
+            (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.diskoScript.drvPath);
+          installer-eval = pkgs.writeText "installer-eval"
+            (builtins.unsafeDiscardStringContext self.packages.x86_64-linux.installer-iso.drvPath);
           home-deck = self.homeConfigurations.deck.activationPackage;
 
           # homeModules.dev moet ook werken met kale nixpkgs (zonder onze overlay/unfree-instelling).

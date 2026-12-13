@@ -1,0 +1,38 @@
+# Voordeur: één Caddy-vhost per actieve dienst, <sub>.<domein>.
+# achter-proxy: HTTP op poort 80, TLS op de publieke gateway; alleen die gateway mag X-Forwarded-* zetten.
+# acme-dns:     eigen certificaten via DNS-01 (token uit sops: caddy/dns-token), poort 443.
+{ config, lib, ... }:
+let
+  cfg = config.homelab;
+  achterProxy = cfg.tls.modus == "achter-proxy";
+  naam = d: if achterProxy then "http://${d.sub}.${cfg.domein}" else "${d.sub}.${cfg.domein}";
+
+  forwardAuth = ''
+    forward_auth 127.0.0.1:9091 {
+      uri /api/authz/forward-auth
+      copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+    }
+  '';
+in
+{
+  config = lib.mkIf cfg.enable {
+    services.caddy = {
+      enable = true;
+      globalConfig = lib.optionalString achterProxy ''
+        auto_https off
+        servers {
+          trusted_proxies static ${cfg.tls.gatewayIp}
+        }
+      '';
+      virtualHosts = lib.mapAttrs' (_: d: lib.nameValuePair (naam d) {
+        extraConfig = lib.optionalString (d.auth == "forward") forwardAuth + ''
+          reverse_proxy ${d.upstream}:${toString d.poort}
+        '';
+      }) cfg.actief;
+    };
+
+    networking.firewall.allowedTCPPorts = (if achterProxy then [ 80 ] else [ 80 443 ])
+      ++ lib.concatMap (d: d.lanPoorten) (builtins.attrValues cfg.actief);
+    networking.firewall.allowedUDPPorts = lib.concatMap (d: d.lanUdpPoorten) (builtins.attrValues cfg.actief);
+  };
+}
