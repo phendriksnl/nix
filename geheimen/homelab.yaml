@@ -1,5 +1,5 @@
 lldap:
-    admin: ENC[AES256_GCM,data:N76BknaVKKvt5PPwoR86EEGEH8DY8Lxab6a0ATRMqnQ=,iv:Y4Bi7DmcfWJbPAqx/EWgPguJlhxhlqbpdpgMf8UA8Lc=,tag:ep5+50i/Ugx6q758bGw4vw==,type:str]
+    admin: ENC[AES256_GCM,data:AkYPMp7sVMq2eQ==,iv:QdK7+yHn3D1SQk6yHgaNQHHP5YW8EwaJt2VhbrUYm98=,tag:0KhJ16cYiWJCi/iMUUXsrQ==,type:str]
     authelia: ENC[AES256_GCM,data:JnUppu7mAAEcrHe28NGRHDzzVs5trgmmIxzAZ8ROsUOVwwvrsWMIT6rnPhy+TcoFF2clajHjsDf4S5+A3p1GaA==,iv:hK7Rzk/0ZBTrMMjWfaIf9UXkhsOUFLHq5/q75OAsAK8=,tag:A2/qXvvHFtHICc3tI9iscA==,type:str]
 authelia:
     jwt: ENC[AES256_GCM,data:7AKZkHqlPr7ymbQHDu8eYUeh9taytAMiJSOJ9XwClCkUvuPsSkLVmsJ+J/6wU8Qv2YRbV+yUXpvSyR1TA8La4A==,iv:aECcgF0lovfVGMY9G9O/a20us24h3w5jHEaHoFBZJwQ=,tag:7Mixx/HVosOZkbzAWLXCOQ==,type:str]
@@ -30,7 +30,7 @@ sops:
             arDZG/QzhqqTkj5IBBfZZsQTUqOa+NAQeNTeYSGLTlMfUFB3Qj2hVg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age12twrcyzhqef7lkg0zk0gzc3330twyjd7geym4rya59k66nnt6fcq52rgan
-    lastmodified: "2026-12-13T16:16:20Z"
-    mac: ENC[AES256_GCM,data:DbAFVqdfMVxeDQVYIWzSVqWpZ7qKCQxPqLRBYebe3c18TjBWfg4aR+LQEJ34Onn2P7roFoO7lQh1LHRdIozcMIbYiSMji51G9vaosrSJZgUR4P95YDQdhQ0ugdtUSXJ8ts9lVFS6SFvVijjuZVNGGA2k8aigFNpTx67JIAXxktU=,iv:0Yhxx3+D2Ka4/U7yp8v+7AhDRUx2RhT2Yp1G57JDDWM=,tag:N7fso01y5seorHHsQfGlcA==,type:str]
+    lastmodified: "2026-12-13T18:26:16Z"
+    mac: ENC[AES256_GCM,data:NpMaHa/RcxfqN6SzsuHJnSmD6KQXGBwEZ+653oVM4/qg2aV0KMcu05EHBD5jRUylvqvjX6lVwR4Wm5jx1OkZ6UGAinmT/HtU8kR0VLvg/PjFmuAxxtcYfejooebmUhATvo4wPPt6e9u6s8KiEqaTSKwTK6DdnkBA/qkru1OXC04=,iv:z+tBUmmBNrctoRbZsgHCrjJpku18PbKl+y4JhVdDWlU=,tag:DRA4BiOpZlpZJtROGeicEw==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3

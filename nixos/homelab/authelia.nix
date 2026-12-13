@@ -81,7 +81,7 @@ in
         access_control = {
           default_policy = "deny";
           rules = lib.mapAttrsToList (_: d: {
-            domain = [ "${d.sub}.${cfg.domein}" ];
+            domain = d.hosts;
             subject = [ "group:${d.groep}" ];
             policy = "two_factor";
           }) forwardDiensten;

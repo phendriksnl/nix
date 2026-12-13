@@ -5,7 +5,7 @@
 let
   cfg = config.homelab;
   achterProxy = cfg.tls.modus == "achter-proxy";
-  naam = d: if achterProxy then "http://${d.sub}.${cfg.domein}" else "${d.sub}.${cfg.domein}";
+  naam = d: lib.concatMapStringsSep ", " (h: if achterProxy then "http://${h}" else h) d.hosts;
 
   forwardAuth = ''
     forward_auth 127.0.0.1:9091 {

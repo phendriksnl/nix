@@ -1,5 +1,5 @@
-# LLDAP inrichten (idempotent): groepen homelab_admins/homelab_users en alleen-lezen bind-gebruiker
-# authelia. Geen wachtwoorden of tokens in argv: alles via bestanden in een privé-map.
+# LLDAP inrichten (idempotent): groepen homelab_admins/homelab_users (admin zit in beide) en alleen-lezen
+# bind-gebruiker authelia. Geen wachtwoorden of tokens in argv: alles via bestanden in een privé-map.
 # Omgeving: LLDAP_URL (http), LDAP_URI, BASE_DN, DOMEIN, ADMIN_WW_BESTAND, AUTHELIA_WW_BESTAND, WERKMAP.
 set -euo pipefail
 umask 077
@@ -36,6 +36,12 @@ if ! gql '{ users { id } }' | jq -e '.data.users[] | select(.id == "authelia")' 
 fi
 gql 'mutation($u: String!, $g: Int!) { addUserToGroup(userId: $u, groupId: $g) { ok } }' \
   "$(jq -n --argjson g "$(groep_id lldap_strict_readonly)" '{u: "authelia", g: $g}')" >/dev/null
+
+# admin in de beheergroepen: zo kan admin via Authelia (2FA) bij lldap.<domein> om de eerste gebruikers aan te maken.
+for g in homelab_admins homelab_users; do
+  gql 'mutation($u: String!, $g: Int!) { addUserToGroup(userId: $u, groupId: $g) { ok } }' \
+    "$(jq -n --argjson g "$(groep_id "$g")" '{u: "admin", g: $g}')" >/dev/null
+done
 
 # Wachtwoord zetten (elke start, zodat sops de bron blijft): bind- en nieuw wachtwoord uit bestanden.
 tr -d '\n' < "$ADMIN_WW_BESTAND" > "$w/admin.ww"

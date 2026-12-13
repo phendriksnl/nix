@@ -9,6 +9,11 @@ let
     options = {
       enable = mkOption { type = types.bool; default = true; description = "Dienst ${name} aan."; };
       sub = mkOption { type = types.str; default = name; description = "Subdomein: <sub>.<domein>."; };
+      aliassen = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Extra subdomeinen voor dezelfde dienst; \"@\" = het kale domein.";
+      };
       poort = mkOption { type = types.port; description = "Lokale poort (127.0.0.1) waar Caddy naartoe proxyt."; };
       upstream = mkOption {
         type = types.str;
@@ -37,7 +42,10 @@ let
     };
   });
 
-  actief = lib.filterAttrs (_: d: d.enable) cfg.diensten;
+  host = sub: if sub == "@" then cfg.domein else "${sub}.${cfg.domein}";
+  # Elke actieve dienst krijgt een berekend veld `hosts`: eerst <sub>.<domein>, dan de aliassen.
+  actief = lib.mapAttrs (_: d: d // { hosts = map host ([ d.sub ] ++ d.aliassen); })
+    (lib.filterAttrs (_: d: d.enable) cfg.diensten);
   lijst = lib.mapAttrsToList (naam: d: d // { inherit naam; }) actief;
 
   # Paren van verschillende diensten die op een veld botsen.
@@ -67,6 +75,11 @@ in
     mail = {
       enable = mkEnableOption "uitgaande mail (SMTP) voor Authelia en diensten";
       host = mkOption { type = types.str; default = ""; };
+      aliassen = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Extra subdomeinen voor dezelfde dienst; \"@\" = het kale domein.";
+      };
       poort = mkOption { type = types.port; default = 587; };
       van = mkOption { type = types.str; default = "noreply@${cfg.domein}"; };
     };
@@ -80,7 +93,7 @@ in
 
   config = {
     homelab.actief = actief;
-    homelab.export.subdomeinen = map (d: "${d.sub}.${cfg.domein}") lijst;
+    homelab.export.subdomeinen = lib.concatMap (d: d.hosts) lijst;
 
     assertions =
       map (p: { assertion = false; message = "homelab: diensten ${p.a.naam} en ${p.b.naam} gebruiken allebei subdomein '${p.a.sub}'."; }) (botsingen "sub")

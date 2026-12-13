@@ -7,6 +7,8 @@ let
     homelab.diensten.uit = { enable = false; sub = "uit"; poort = 3002; db = true; paden = [ "/var/lib/uit" ]; };
   } extra);
   c = basis { };
+  alleWidgets = m: lib.concatMap (k: k.widgets) (builtins.head m.services.glance.settings.pages).columns;
+  monitor = m: builtins.head (builtins.filter (w: w.type == "monitor") (alleWidgets m));
 in
 lib.runTests {
   testDatabaseVoorDbDienst = {
@@ -36,8 +38,18 @@ lib.runTests {
   };
   testGlanceTegelPerDienst = {
     expr = builtins.any (s: s.title == "Git" && s.url == "https://git.test.nl")
-      (builtins.head (builtins.head (builtins.head c.services.glance.settings.pages).columns).widgets).sites;
+      (monitor c).sites;
     expected = true;
+  };
+  testProjectWidgetPerRepo = {
+    expr = map (w: w.repository) (builtins.filter (w: w.type == "repository")
+      (alleWidgets (basis { homelab.overzicht.projecten = [ "a/b" ]; })));
+    expected = [ "a/b" ];
+  };
+  testLinksPerGroep = {
+    expr = (builtins.head (builtins.head (builtins.filter (w: w.type == "bookmarks")
+      (alleWidgets (basis { homelab.overzicht.links = [{ titel = "X"; url = "https://x"; groep = "G"; }]; })))).groups).title;
+    expected = "G";
   };
   testGatusCheckPerDienst = {
     expr = builtins.any (e: e.url == "http://127.0.0.1:3000") c.services.gatus.settings.endpoints;

@@ -1,4 +1,4 @@
-# Gebruikers en groepen (LLDAP). Admin-UI op ldap.<domein>, alleen voor homelab_admins.
+# Gebruikers en groepen (LLDAP). Admin-UI op lldap.<domein>, alleen voor homelab_admins.
 # Geheimen: lldap/admin (gebruiker admin), lldap/authelia (alleen-lezen bind-gebruiker voor Authelia).
 # lldap-inrichten zorgt (idempotent) voor de groepen homelab_admins/homelab_users en gebruiker authelia.
 { config, lib, pkgs, ... }:
@@ -8,7 +8,7 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    homelab.diensten.ldap = {
+    homelab.diensten.lldap = {
       poort = 17170;
       auth = "forward";
       groep = "homelab_admins";
@@ -26,7 +26,7 @@ in
         ldap_port = 3890;
         http_host = "127.0.0.1";
         http_port = 17170;
-        http_url = "https://ldap.${cfg.domein}";
+        http_url = "https://lldap.${cfg.domein}";
         ldap_base_dn = baseDn;
         ldap_user_pass_file = "/run/credentials/lldap.service/admin";
         # sops is de bron: bij elke start wordt het admin-wachtwoord uit het bestand gezet.

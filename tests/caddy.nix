@@ -53,4 +53,23 @@ lib.runTests {
     expr = builtins.elem "git.test.nl" (hosts { homelab.tls.modus = "acme-dns"; });
     expected = true;
   };
+  # Aliassen: "@" = het kale domein; zelfde vhost, zelfde login.
+  testAliasInZelfdeVhost = {
+    expr = builtins.elem "http://notities.test.nl, http://test.nl, http://n.test.nl"
+      (hosts { homelab.diensten.notities.aliassen = [ "@" "n" ]; homelab.diensten.start.aliassen = lib.mkForce [ ]; });
+    expected = true;
+  };
+  testAliasInExport = {
+    expr = builtins.elem "n.test.nl"
+      (machine (basis { homelab.diensten.notities.aliassen = [ "n" ]; })).homelab.export.subdomeinen;
+    expected = true;
+  };
+  testVerzamelsiteOpKaalDomein = {
+    expr = builtins.filter (h: lib.hasInfix "start.test.nl" h) (hosts { });
+    expected = [ "http://start.test.nl, http://test.nl, http://dashboard.test.nl" ];
+  };
+  testLldapSub = {
+    expr = builtins.any (lib.hasInfix "http://lldap.test.nl") (hosts { });
+    expected = true;
+  };
 }

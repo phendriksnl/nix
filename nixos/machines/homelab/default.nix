@@ -9,6 +9,17 @@
   homelab.enable = true;
   homelab.domein = "lab.barfu.nl";
 
+  # Verzamelsite (lab.barfu.nl / dashboard.lab.barfu.nl): projecten en links naar buiten deze machine.
+  homelab.overzicht = {
+    projecten = [ "phendriksnl/nix" ];
+    links = [
+      { titel = "GitHub"; url = "https://github.com/phendriksnl"; groep = "Projecten"; }
+      { titel = "phendriksnl/nix"; url = "https://github.com/phendriksnl/nix"; groep = "Projecten"; }
+      { titel = "hendriks.pm"; url = "https://hendriks.pm"; groep = "Sites"; }
+      { titel = "barfu-dashboard"; url = "https://dashboard.barfu.nl"; groep = "Sites"; }
+    ];
+  };
+
   sops = {
     defaultSopsFile = ../../../geheimen/homelab.yaml;
     # Ontsleutelen met de ssh-host-sleutel van de VM (zie .sops.yaml).

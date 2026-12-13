@@ -93,7 +93,12 @@ lib.runTests {
   };
   testAuthEnLdapAlsDienst = {
     expr = builtins.all (h: builtins.hasAttr h (basis { }).services.caddy.virtualHosts)
-      [ "http://auth.test.nl" "http://ldap.test.nl" ];
+      [ "http://auth.test.nl" "http://lldap.test.nl" ];
     expected = true;
+  };
+  testForwardRegelDektAliassen = {
+    expr = builtins.head (builtins.filter (r: builtins.elem "notities.test.nl" r.domain)
+      (a { homelab.diensten.notities.aliassen = [ "@" ]; }).access_control.rules);
+    expected = { domain = [ "notities.test.nl" "test.nl" ]; subject = [ "group:lezers" ]; policy = "two_factor"; };
   };
 }
