@@ -24,3 +24,9 @@ flake.nix
 ├── scripts/           hulpscripts (VM aanmaken e.d.)
 └── docs/
 ```
+
+## Dev-shell
+
+`nix develop github:phendriksnl/nix#dev` haalt alleen `nixpkgs` en `nixpkgs-unstable` op; serverzaken
+(sops-nix e.d.) worden nooit in `devShells` gebruikt. Werkt op x86_64-linux en aarch64-linux; pakketten
+die op een platform niet bestaan vallen automatisch weg. De lijst staat in `pakketten/dev.nix`.

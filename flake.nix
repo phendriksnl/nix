@@ -25,6 +25,39 @@
       };
     in
     {
-      checks = forSystemen (_: { });
+      # nix develop github:phendriksnl/nix#dev  — gebruikt alleen nixpkgs/nixpkgs-unstable,
+      # geen server-inputs.
+      devShells = forSystemen (system:
+        let
+          pkgs = pkgsVoor system;
+          dev = pkgs.mkShell {
+            name = "dev";
+            packages = import ./pakketten/dev.nix pkgs;
+            shellHook = ''echo "dev-omgeving geladen (github:phendriksnl/nix#dev)"'';
+          };
+        in
+        { inherit dev; default = dev; });
+
+      checks = forSystemen (system:
+        let
+          pkgs = pkgsVoor system;
+          shell = self.devShells.${system}.dev;
+        in
+        {
+          dev-shell = shell;
+          # Alle tools uit de pakketlijst moeten in de shell te vinden zijn.
+          dev-tools = pkgs.runCommand "dev-tools-check" { nativeBuildInputs = import ./pakketten/dev.nix pkgs; } ''
+            export HOME=$TMPDIR
+            for t in rg fd gh git lazygit delta fzf bat eza zoxide jq yq btop tmux ast-grep shellcheck \
+                     direnv node bun uv python3 zig go gcc tsc pyright gopls clangd \
+                     opencode codex gemini aider sops age nom nvd ; do
+              command -v "$t" >/dev/null || { echo "ontbreekt: $t"; exit 1; }
+            done
+            ${lib.optionalString (system == "x86_64-linux") ''
+              for t in claude tuios esptool adb; do command -v "$t" >/dev/null || { echo "ontbreekt: $t"; exit 1; }; done
+            ''}
+            touch $out
+          '';
+        });
     };
 }
