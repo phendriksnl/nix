@@ -231,7 +231,7 @@ lib.runTests {
     expr = (builtins.elemAt c.services.mediamtx.settings.authInternalUsers 1).ips;
     expected = [ "10.10.0.0/16" "127.0.0.1/32" ];
   };
-  testHaUpstream = { expr = with c.homelab.actief.ha; [ upstream poort auth ]; expected = [ "10.200.0.10" 8123 "geen" ]; };
+  testHaUpstream = { expr = with c.homelab.actief.ha; [ upstream poort auth ]; expected = [ "10.200.0.10" 80 "geen" ]; };
   testHaosVersieVast = {
     expr = lib.hasInfix "haos_ova-18.4.qcow2.xz" c.systemd.services.haos-inrichten.script;
     expected = true;

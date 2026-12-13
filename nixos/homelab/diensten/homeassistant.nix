@@ -1,5 +1,5 @@
 # Home Assistant OS (ha.<domein>): volledige HAOS als VM in Incus (2 vCPU, 4 GiB, 32 GiB), vast IP 10.200.0.10
-# op incusbr0; Caddy proxyt naar :8123. HA heeft een eigen login (ook voor de apps), dus geen Authelia ervoor.
+# op incusbr0; Caddy proxyt naar :80. HA heeft een eigen login (ook voor de apps), dus geen Authelia ervoor.
 # HAOS werkt zichzelf bij; deze versie is alleen de eerste installatie. Eenmalig in HA: trusted_proxies
 # (docs/UITROL.md). haos-inrichten maakt de VM alleen als hij nog nooit compleet is aangemaakt.
 { config, lib, pkgs, ... }:
@@ -21,7 +21,7 @@ in
         enable = lib.mkDefault (cfg.standaardDiensten && cfg.diensten.incus.enable);
         sub = "ha";
         upstream = "10.200.0.10";
-        poort = 8123;
+        poort = 80; # HAOS 2026.12+: HA op :80, :8123 is alleen een redirect
         auth = "geen";
         alleenCaddy = true; # alleen Caddy mag de VM bereiken (niet runner-jobs of andere processen)
         paden = [ "/var/lib/haos-backup" ];
