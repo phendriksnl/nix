@@ -229,4 +229,17 @@ lib.runTests {
     expr = (builtins.elemAt c.services.mediamtx.settings.authInternalUsers 1).ips;
     expected = [ "10.10.0.0/16" "127.0.0.1/32" ];
   };
+  testHaUpstream = { expr = with c.homelab.actief.ha; [ upstream poort auth ]; expected = [ "10.200.0.10" 8123 "geen" ]; };
+  testHaosVersieVast = {
+    expr = lib.hasInfix "haos_ova-18.4.qcow2.xz" c.systemd.services.haos-inrichten.script;
+    expected = true;
+  };
+  # Pas klaar met een vlagbestand aan het eind: een half aangemaakte VM wordt opnieuw gemaakt, een complete nooit.
+  testHaosIdempotent = {
+    expr = let t = c.systemd.services.haos-inrichten.script; in
+      lib.hasInfix "[ -e /var/lib/incus/haos-ingericht ] && exit 0" t && lib.hasSuffix "touch /var/lib/incus/haos-ingericht\n" t;
+    expected = true;
+  };
+  testHaosNaIncus = { expr = builtins.elem "incus-preseed.service" c.systemd.services.haos-inrichten.after; expected = true; };
+  testHaUitIsUit = { expr = (uit "ha").systemd.services ? haos-inrichten; expected = false; };
 }
