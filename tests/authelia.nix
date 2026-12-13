@@ -3,6 +3,7 @@ let
   basis = extra: machine (lib.recursiveUpdate {
     homelab.enable = true;
     homelab.domein = "test.nl";
+    homelab.standaardDiensten = false;
     homelab.diensten.git = {
       sub = "git"; poort = 3000; auth = "oidc"; groep = "git_mensen";
       oidc.redirectPaden = [ "/user/oauth2/authelia/callback" ];

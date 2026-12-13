@@ -10,6 +10,8 @@
   homelab.domein = "lab.barfu.nl";
   # Keuze Patrick (2026-12-13): inloggen met alleen wachtwoord, geen TOTP/WebAuthn.
   homelab.auth.beleid = "one_factor";
+  # Forgejo-SSH op LAN: kloon-URL met het VM-adres (git.<domein> wijst naar de publieke gateway).
+  services.forgejo.settings.server.SSH_DOMAIN = "10.10.20.150";
 
   # Verzamelsite (lab.barfu.nl / dashboard.lab.barfu.nl): projecten en links naar buiten deze machine.
   homelab.overzicht = {

@@ -3,6 +3,7 @@ let
   basis = extra: lib.recursiveUpdate {
     homelab.enable = true;
     homelab.domein = "test.nl";
+    homelab.standaardDiensten = false;
     homelab.diensten.git = { sub = "git"; poort = 3000; auth = "oidc"; };
     homelab.diensten.notities = { sub = "notities"; poort = 3001; auth = "forward"; };
     homelab.diensten.uit = { enable = false; sub = "uit"; poort = 3002; };
@@ -86,7 +87,9 @@ lib.runTests {
   # Client mag zich nooit als iemand anders voordoen: identiteitsheaders altijd eerst weg.
   testIdentiteitsheadersGestript = {
     expr = lib.hasInfix "request_header -Remote-User" (vhost { homelab.diensten.notities.forwardPaden = [ "/admin*" ]; } "http://notities.test.nl").extraConfig
-      && lib.hasInfix "request_header -Remote-User" (vhost { } "http://git.test.nl").extraConfig;
+      && lib.hasInfix "request_header -Remote-User" (vhost { } "http://git.test.nl").extraConfig
+      # WSGI/CGI maakt van Remote_User ook REMOTE_USER.
+      && lib.hasInfix "request_header -Remote_User" (vhost { } "http://git.test.nl").extraConfig;
     expected = true;
   };
 }

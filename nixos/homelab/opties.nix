@@ -83,6 +83,11 @@ in
         description = "Enige adres waarvan X-Forwarded-* vertrouwd wordt (achter-proxy).";
       };
     };
+    standaardDiensten = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Standaardwaarde van enable voor alle diensten in ./diensten (per dienst te overschrijven).";
+    };
     auth.beleid = mkOption {
       type = types.enum [ "one_factor" "two_factor" ];
       default = "two_factor";

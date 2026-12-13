@@ -29,12 +29,16 @@ in
         }
       '';
       virtualHosts = lib.mapAttrs' (_: d: lib.nameValuePair (naam d) {
-        # Identiteitsheaders van de client altijd weg; alleen forward_auth zet ze (na inloggen) opnieuw.
+        # Identiteitsheaders van de client altijd weg (ook _-varianten: WSGI/CGI leest die als REMOTE_USER); alleen forward_auth zet ze (na inloggen) opnieuw.
         extraConfig = ''
           request_header -Remote-User
           request_header -Remote-Groups
           request_header -Remote-Email
           request_header -Remote-Name
+          request_header -Remote_User
+          request_header -Remote_Groups
+          request_header -Remote_Email
+          request_header -Remote_Name
         '' + d.caddyExtra
           + lib.optionalString (d.auth == "forward") (
             if d.forwardPaden == [ ] then forwardAuth ""

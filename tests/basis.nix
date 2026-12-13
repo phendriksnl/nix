@@ -3,6 +3,7 @@ let
   basis = extra: machine (lib.recursiveUpdate {
     homelab.enable = true;
     homelab.domein = "test.nl";
+    homelab.standaardDiensten = false;
     homelab.diensten.git = { sub = "git"; poort = 3000; db = true; paden = [ "/var/lib/forgejo" ]; tegel.titel = "Git"; };
     homelab.diensten.uit = { enable = false; sub = "uit"; poort = 3002; db = true; paden = [ "/var/lib/uit" ]; };
   } extra);
