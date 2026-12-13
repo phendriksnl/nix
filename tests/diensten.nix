@@ -140,4 +140,20 @@ lib.runTests {
     expr = builtins.length c.systemd.services.mediamtx.serviceConfig.EnvironmentFile;
     expected = 1;
   };
+  testCodeAlleenAdmins = {
+    expr = [ c.homelab.actief.opencode.groep c.homelab.actief.code-server.groep ];
+    expected = [ "homelab_admins" "homelab_admins" ];
+  };
+  testCodeServerZonderEigenWachtwoord = { expr = c.services.code-server.auth; expected = "none"; };
+  testCodeServerAlsOntwikkel = { expr = c.services.code-server.user; expected = "ontwikkel"; };
+  testOpencodeLokaal = {
+    expr = lib.hasInfix "--hostname 127.0.0.1 --port 4096" c.systemd.services.opencode.serviceConfig.ExecStart;
+    expected = true;
+  };
+  testOntwikkelKrijgtPakketten = {
+    expr = builtins.elem "caddy" (map lib.getName (basis { homelab.ontwikkel.pakketten = [ c.services.caddy.package ]; }).users.users.ontwikkel.packages);
+    expected = true;
+  };
+  testAtticLokaal = { expr = c.services.atticd.settings.listen; expected = "127.0.0.1:8086"; };
+  testAtticUitIsUit = { expr = (uit "attic").services.atticd.enable; expected = false; };
 }

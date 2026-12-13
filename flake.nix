@@ -66,6 +66,11 @@
           self.nixosModules.basis
           self.nixosModules.homelab
           { nixpkgs.config = config; }
+          # Gebruiker ontwikkel (opencode/code-server) krijgt dezelfde dev-omgeving als nix develop.
+          {
+            homelab.ontwikkel.pakketten = devPakketten "x86_64-linux";
+            homelab.ontwikkel.opencode = (unstable-voor "x86_64-linux").opencode;
+          }
           ./nixos/machines/homelab
         ];
       };
