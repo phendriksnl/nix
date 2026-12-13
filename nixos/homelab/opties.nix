@@ -25,6 +25,11 @@ let
         default = "forward";
         description = "oidc = dienst logt zelf in via Authelia; forward = Caddy vraagt Authelia; geen = open.";
       };
+      alleenCaddy = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Poort op loopback alleen bereikbaar voor Caddy (+ statuschecks), voor diensten zonder eigen login of die Remote-User vertrouwen.";
+      };
       caddyExtra = mkOption {
         type = types.lines;
         default = "";

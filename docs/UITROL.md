@@ -55,6 +55,29 @@ niet terug: `ssh root@10.10.20.150 systemctl restart lldap lldap-inrichten authe
 - Verzamelsite (Glance): https://lab.barfu.nl = https://dashboard.lab.barfu.nl = https://start.lab.barfu.nl;
   diensten komen er vanzelf op, eigen links en GitHub-projecten via `homelab.overzicht.{links,projecten}`.
 
+## 5. Diensten: eerste keer
+
+Alles met OIDC maakt je account bij de eerste login via Authelia (homelab_admins = beheerder):
+Forgejo (git), Miniflux (rss), Paperless (papier), BookStack (wiki), Open WebUI (ai).
+Geheimen lezen: `nix run nixpkgs#sops -- -d --extract '["pad"]["naam"]' geheimen/homelab.yaml`.
+
+| Dienst | Eenmalig |
+|---|---|
+| Paperless | beheerrechten: `ssh root@10.10.20.150 paperless-manage shell -c "from django.contrib.auth.models import User; User.objects.filter(username='patrick').update(is_superuser=True, is_staff=True)"` (na je eerste login) |
+| Readeck (lees) | eerste bezoek: Readeck vraagt zelf om het eerste (beheer)account |
+| The Lounge (irc) | `ssh root@10.10.20.150 thelounge add patrick` |
+| Calibre-Web (boeken) | eerst inloggen als `admin`/`admin123` via `ssh -L 8083:127.0.0.1:8083`, wachtwoord wijzigen, gebruiker `patrick` aanmaken (zelfde naam als Authelia), bibliotheek `/var/lib/calibre-bibliotheek` |
+| Vaultwarden (kluis) | https://kluis.lab.barfu.nl/admin (Authelia + token `vaultwarden/admin`) → gebruiker uitnodigen → met dat mailadres registreren |
+| Matrix (chat) | registreren in Element met token `tuwunel/registratie`; eerste gebruiker wordt server-admin |
+| LiteLLM (llm) | OpenRouter-sleutel: `printf '"sk-or-…"' \| nix run nixpkgs#sops -- set --value-stdin geheimen/homelab.yaml '["litellm"]["openrouter"]'` + uitrollen; API-sleutel voor clients = `sk-` + `litellm/master` |
+| MediaMTX (stream) | publiceren (LAN): `rtmp://10.10.20.150:1935/<naam>?user=publiceer&pass=<mediamtx/publiceer>`; kijken: https://stream.lab.barfu.nl/<naam> |
+| Attic (cache) | `ssh root@10.10.20.150 atticd-atticadm make-token --sub patrick --validity 1y --pull '*' --push '*' --create-cache '*'` → `attic login lab https://cache.lab.barfu.nl <token>` |
+| Forgejo-runner | draait al (labels `ubuntu-latest`, `nixos`; jobs in podman-containers) |
+
+Nieuwe dienst aangezet → hostlijst in de gateway-site (`70-homelab.caddy`, privé-repo) bijwerken:
+`nix eval --raw .#nixosConfigurations.homelab.config.homelab.export.subdomeinen --apply 'l: builtins.concatStringsSep ", " l'`.
+Dienst uitzetten: `homelab.diensten.<naam>.enable = false;` (alles uit: `homelab.standaardDiensten = false;`).
+
 ## Later wijzigen
 
 `nixos-rebuild switch --flake github:phendriksnl/nix#homelab --target-host root@10.10.20.150`

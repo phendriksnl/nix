@@ -156,4 +156,16 @@ lib.runTests {
   };
   testAtticLokaal = { expr = c.services.atticd.settings.listen; expected = "127.0.0.1:8086"; };
   testAtticUitIsUit = { expr = (uit "attic").services.atticd.enable; expected = false; };
+  # Diensten zonder eigen login (code-server, opencode) en die Remote-User vertrouwen (Calibre-Web):
+  # op loopback alleen bereikbaar voor Caddy (en de statuschecks), niet voor andere processen op de VM.
+  testAlleenCaddyRegels = {
+    expr = let t = c.networking.firewall.extraCommands; in
+      builtins.all (p: lib.hasInfix "--dport ${toString p} -m cgroup --path system.slice/caddy.service -j RETURN" t
+        && lib.hasInfix "--dport ${toString p} -j REJECT" t) [ 4096 4444 8083 ];
+    expected = true;
+  };
+  testAlleenCaddyNietVoorRest = {
+    expr = lib.hasInfix "--dport 3000 " c.networking.firewall.extraCommands;
+    expected = false;
+  };
 }

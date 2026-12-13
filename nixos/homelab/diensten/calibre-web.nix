@@ -9,6 +9,7 @@ in
   config = lib.mkMerge [
     {
       homelab.diensten.calibre-web = {
+        alleenCaddy = true;
         enable = lib.mkDefault cfg.standaardDiensten;
         sub = "boeken";
         poort = 8083;

@@ -5,6 +5,7 @@
 let
   cfg = config.homelab;
   achterProxy = cfg.tls.modus == "achter-proxy";
+  alleenCaddy = builtins.filter (d: d.alleenCaddy) (builtins.attrValues cfg.actief);
   naam = d: lib.concatMapStringsSep ", " (h: if achterProxy then "http://${h}" else h) d.hosts;
 
   forwardAuth = matcher: ''
@@ -52,6 +53,22 @@ in
         '';
       }) cfg.actief;
     };
+
+    # alleenCaddy: andere processen op de VM mogen deze poorten op loopback niet bereiken (match op systemd-cgroup,
+    # werkt ook met DynamicUser). Eigen keten, zodat herladen van de firewall geen dubbele regels geeft.
+    networking.firewall.extraCommands = lib.mkIf (alleenCaddy != [ ]) (''
+      iptables -N homelab-lo 2>/dev/null || true
+      iptables -F homelab-lo
+      iptables -C OUTPUT -o lo -j homelab-lo 2>/dev/null || iptables -A OUTPUT -o lo -j homelab-lo
+    '' + lib.concatMapStrings (d: let p = toString d.poort; in
+      lib.concatMapStrings (unit: "iptables -A homelab-lo -p tcp --dport ${p} -m cgroup --path system.slice/${unit}.service -j RETURN\n")
+        [ "caddy" "gatus" "glance" ]
+      + "iptables -A homelab-lo -p tcp --dport ${p} -j REJECT --reject-with tcp-reset\n") alleenCaddy);
+    networking.firewall.extraStopCommands = lib.mkIf (alleenCaddy != [ ]) ''
+      iptables -D OUTPUT -o lo -j homelab-lo 2>/dev/null || true
+      iptables -F homelab-lo 2>/dev/null || true
+      iptables -X homelab-lo 2>/dev/null || true
+    '';
 
     networking.firewall.allowedTCPPorts = (if achterProxy then [ 80 ] else [ 80 443 ])
       ++ lib.concatMap (d: d.lanPoorten) (builtins.attrValues cfg.actief);

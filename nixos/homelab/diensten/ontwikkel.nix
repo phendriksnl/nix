@@ -27,6 +27,7 @@ in
   config = lib.mkMerge [
     {
       homelab.diensten.opencode = {
+        alleenCaddy = true;
         enable = lib.mkDefault cfg.standaardDiensten;
         sub = "code";
         poort = 4096;
@@ -35,6 +36,7 @@ in
         tegel = { titel = "opencode"; icoon = "si:gnubash"; };
       };
       homelab.diensten.code-server = {
+        alleenCaddy = true;
         enable = lib.mkDefault cfg.standaardDiensten;
         sub = "ide";
         poort = 4444;
