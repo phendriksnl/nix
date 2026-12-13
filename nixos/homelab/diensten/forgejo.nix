@@ -71,7 +71,7 @@ in
         environment = { FORGEJO_WORK_DIR = fj.stateDir; FORGEJO_CUSTOM = fj.customDir; };
         path = [ pkgs.gawk pkgs.coreutils ];
         script = ''
-          id=$(${forgejoCli} admin auth list --vertical-bars | awk -F'|' '{gsub(/ /,"")} $2 == "authelia" {print $1}')
+          id=$(${forgejoCli} admin auth list --vertical-bars | awk -F'|' '{gsub(/[[:space:]]/,"")} $2 == "authelia" {print $1}')
           args=(--name authelia --provider openidConnect --key forgejo
             --secret "$(cat ${config.sops.secrets."forgejo/oidc".path})"
             --auto-discover-url https://auth.${cfg.domein}/.well-known/openid-configuration
