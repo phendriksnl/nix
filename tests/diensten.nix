@@ -95,4 +95,18 @@ lib.runTests {
     expected = true;
   };
   testTheloungeGeenPrefetch = { expr = c.services.thelounge.extraConfig.prefetch; expected = false; };
+  testTuwunelServerNaamIsDomein = { expr = c.services.matrix-tuwunel.settings.global.server_name; expected = "test.nl"; };
+  testTuwunelGeenFederatie = { expr = c.services.matrix-tuwunel.settings.global.allow_federation; expected = false; };
+  testWellKnownOpKaalDomein = {
+    expr = let t = vhost c "http://start.test.nl, http://test.nl, http://dashboard.test.nl"; in
+      lib.hasInfix "/.well-known/matrix/client" t && lib.hasInfix "https://matrix.test.nl" t;
+    expected = true;
+  };
+  testElementWijstNaarMatrix = {
+    expr = let t = c.services.caddy.virtualHosts.":8981".extraConfig or ""; in
+      lib.hasInfix "element-web" t && lib.hasInfix "file_server" t;
+    expected = true;
+  };
+  testTuwunelUitIsUit = { expr = (uit "tuwunel").services.matrix-tuwunel.enable; expected = false; };
+  testElementUitGeenVhost = { expr = (uit "element").services.caddy.virtualHosts ? ":8981"; expected = false; };
 }

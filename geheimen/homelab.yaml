@@ -20,6 +20,8 @@ vaultwarden:
     admin: ENC[AES256_GCM,data:F4OqtO+lofHKYYvzFND0XBZpK0SuAOzAi4WABmsB75jXZFUQp0rzSuthXw==,iv:OozjezUCNNYSOtdvo56G8K64eSwjEsyyjqqBnTH7I3s=,tag:2/hXZ813wdCWJjKsyJ/tiA==,type:str]
 bookstack:
     app-key: ENC[AES256_GCM,data:TmfKMCDuV6ef2P/Nxbvh9JO0XaK526VPdidJu1QicHoaVn0MyiJJ3lTDkOZ/2oLss+zU,iv:fF6Ld1EF+CO1Pj0kBXKyqLIjytrl73wF6KAINoS23/k=,tag:or9pwY/T2wANbXIMCfBRQA==,type:str]
+tuwunel:
+    registratie: ENC[AES256_GCM,data:9uQlVOHg2q5irYLDeRa7/rt+jDV9L4navN0HG/G/0hE=,iv:yJVDX72Ifc5fKzQwu9YC7OYtzmNM2LIn7XIp+WaUMac=,tag:T3YJfIoH7nKsvQpAK6ayCA==,type:str]
 sops:
     age:
         - enc: |
@@ -41,7 +43,7 @@ sops:
             arDZG/QzhqqTkj5IBBfZZsQTUqOa+NAQeNTeYSGLTlMfUFB3Qj2hVg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age12twrcyzhqef7lkg0zk0gzc3330twyjd7geym4rya59k66nnt6fcq52rgan
-    lastmodified: "2026-12-13T20:21:26Z"
-    mac: ENC[AES256_GCM,data:qmXK7rSoGHahM/p0h501WwMN5ccLJeaazFDxfawL2B2vCKf9GU2rFC9AJkn+8vBtAxW0BvN92MiYxgRA+MGxCkydT+mHd+yz48FDQ5eEY6xGuDPfbvibokOKzMutbFJx+mWY1DRSVMSRGmiXaOPqQIlgJxB9EcgCSL5HILhcV4A=,iv:Z2rhlDF7PhiDMARpP56tjqGW5Um9WqEaxwEJtAuW95k=,tag:vk1NI8Tvj1+EZPqyBbF4Dw==,type:str]
+    lastmodified: "2026-12-13T20:35:49Z"
+    mac: ENC[AES256_GCM,data:uYqOV4EOUBhkEvSdrsgSW2NpaFkDyzS7Awg47MahGbmiOudZVqpeY120jv+jxywQgEz4XJdlhADKK0baYT9R3TBfC66ecQeOLcPkpfD4ZVZImyaQCk6xk2eT8RwUUCtiEittEuS7+kr1CBD0Xl+jLneCDSkIsc8wftqXxTA+hUE=,iv:dWOOvMQcYAfodWR0fHnV1aT3UrI+ivE0tVGLZoegWio=,tag:TXzVqMeFCyEYoPpsL8lgzg==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3
