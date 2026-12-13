@@ -13,7 +13,7 @@ in
         sub = "cache";
         poort = 8086;
         auth = "geen";
-        paden = [ "/var/lib/atticd" ];
+        paden = [ "/var/lib/private/atticd" ]; # DynamicUser: /var/lib/atticd is een symlink
         tegel = { titel = "Nix-cache"; icoon = "si:nixos"; };
       };
     }

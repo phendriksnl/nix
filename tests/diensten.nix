@@ -174,4 +174,27 @@ lib.runTests {
     expr = (builtins.head (builtins.filter (e: e.name == "IDE") c.services.gatus.settings.endpoints)).url;
     expected = "https://ide.test.nl";
   };
+  # Eindreview: DynamicUser-diensten hebben hun data in /var/lib/private (/var/lib/<x> is een symlink).
+  testBackupEchteDataTuwunelAttic = {
+    expr = builtins.all (p: builtins.elem p c.services.restic.backups.homelab.paths) [ "/var/lib/private/tuwunel" "/var/lib/private/atticd" ];
+    expected = true;
+  };
+  # Eindreview: Caddy-admin-API niet op TCP (anders kan elk lokaal proces Caddy herconfigureren).
+  testCaddyAdminAlleenSocket = {
+    expr = lib.hasInfix "admin unix//run/caddy/admin.sock" c.services.caddy.globalConfig;
+    expected = true;
+  };
+  testBookstackAfbeeldingenViaPhp = { expr = c.services.bookstack.settings.STORAGE_TYPE; expected = "local_secure"; };
+  testBookstackRollenKoppeling = {
+    expr = builtins.elem "bookstack-setup.service" c.systemd.services.bookstack-rollen.after;
+    expected = true;
+  };
+  testCalibreBibliotheekSchrijfbaar = {
+    expr = builtins.elem "/var/lib/calibre-bibliotheek" c.systemd.services.calibre-web.serviceConfig.ReadWritePaths;
+    expected = true;
+  };
+  testModuleUitEvalueert = {
+    expr = let m = machine { homelab.enable = false; }; in builtins.all (a: a.assertion) m.assertions;
+    expected = true;
+  };
 }

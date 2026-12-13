@@ -24,7 +24,7 @@ in
         sub = "matrix";
         poort = 6167;
         auth = "geen"; # Matrix-clients loggen zelf in
-        paden = [ "/var/lib/tuwunel" ];
+        paden = [ "/var/lib/private/tuwunel" ]; # DynamicUser: /var/lib/tuwunel is een symlink
         tegel = { titel = "Matrix"; icoon = "si:matrix"; };
       };
       homelab.diensten.element = {
@@ -34,9 +34,12 @@ in
         auth = "geen"; # statische bestanden; inloggen gebeurt bij de homeserver
         tegel = { titel = "Chat"; icoon = "si:element"; };
       };
+    }
+    # Eigen mkIf op cfg.enable (hangt niet van homelab.diensten af): zonder homelab.enable geen 'start'-dienst.
+    (lib.mkIf cfg.enable {
       # (Conditie in de waarde, niet in mkIf: anders hangt homelab.diensten van zichzelf af.)
       # Clients vinden de homeserver via het kale domein (geen login op deze paden).
-      homelab.diensten.start.caddyExtra = lib.optionalString (cfg.enable && tw.enable) ''
+      homelab.diensten.start.caddyExtra = lib.optionalString tw.enable ''
         handle /.well-known/matrix/client {
           header Content-Type application/json
           header Access-Control-Allow-Origin *
@@ -47,7 +50,7 @@ in
           respond `${builtins.toJSON { "m.server" = "${builtins.head cfg.actief.tuwunel.hosts}:443"; }}`
         }
       '';
-    }
+    })
     (lib.mkIf (cfg.enable && tw.enable) {
       sops.secrets."tuwunel/registratie" = { owner = config.services.matrix-tuwunel.user; restartUnits = [ "tuwunel.service" ]; };
       services.matrix-tuwunel = {

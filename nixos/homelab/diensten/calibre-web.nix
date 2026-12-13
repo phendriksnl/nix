@@ -26,6 +26,8 @@ in
           enableBookUploading = true;
         };
       };
+      # De unit is ProtectSystem=strict; zonder dit is de bibliotheek alleen-lezen (uploaden faalt).
+      systemd.services.calibre-web.serviceConfig.ReadWritePaths = [ "/var/lib/calibre-bibliotheek" ];
       systemd.tmpfiles.rules = [ "d /var/lib/calibre-bibliotheek 0750 calibre-web calibre-web -" ];
     })
   ];

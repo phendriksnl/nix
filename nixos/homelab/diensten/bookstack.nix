@@ -21,8 +21,22 @@ in
       };
     }
     (lib.mkIf (cfg.enable && d.enable) {
-      sops.secrets."bookstack/app-key".owner = bs.user;
-      sops.secrets."bookstack/oidc" = { key = "authelia/oidc/bookstack"; owner = bs.user; };
+      sops.secrets."bookstack/app-key" = { owner = bs.user; restartUnits = [ "phpfpm-bookstack.service" ]; };
+      sops.secrets."bookstack/oidc" = { key = "authelia/oidc/bookstack"; owner = bs.user; restartUnits = [ "phpfpm-bookstack.service" ]; };
+
+      # Groepssync koppelt rollen op external_auth_id: homelab_admins = Admin, homelab_users = Editor (idempotent).
+      systemd.services.bookstack-rollen = {
+        description = "BookStack: rollen koppelen aan LLDAP-groepen";
+        after = [ "bookstack-setup.service" "mysql.service" ];
+        requires = [ "mysql.service" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+        script = ''
+          ${config.services.mysql.package}/bin/mysql bookstack -e "
+            UPDATE roles SET external_auth_id = 'homelab_admins' WHERE system_name = 'admin';
+            UPDATE roles SET external_auth_id = 'homelab_users' WHERE display_name = 'Editor' AND system_name = ''';"
+        '';
+      };
 
       services.bookstack = {
         enable = true;
@@ -46,6 +60,8 @@ in
           OIDC_ADDITIONAL_SCOPES = "groups";
           OIDC_REMOVE_FROM_GROUPS = true;
           APP_PROXIES = "127.0.0.1";
+          # Afbeeldingen via PHP (met rechtencheck): Caddy kan niet in /var/lib/bookstack (0710).
+          STORAGE_TYPE = "local_secure";
         };
       };
       # Caddy mag de PHP-FPM-socket gebruiken.

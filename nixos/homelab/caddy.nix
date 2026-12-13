@@ -23,7 +23,11 @@ in
   config = lib.mkIf cfg.enable {
     services.caddy = {
       enable = true;
-      globalConfig = lib.optionalString achterProxy ''
+      # Admin-API alleen via een socket van Caddy zelf: op TCP (localhost:2019) kan elk lokaal proces Caddy
+      # herconfigureren en zo forward-auth en alleenCaddy omzeilen. `caddy reload` leest het adres uit de config.
+      globalConfig = ''
+        admin unix//run/caddy/admin.sock|0600
+      '' + lib.optionalString achterProxy ''
         auto_https off
         servers {
           trusted_proxies static ${cfg.tls.gatewayIp}
