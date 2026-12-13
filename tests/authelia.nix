@@ -106,4 +106,12 @@ lib.runTests {
     expr = (a { }).server.buffers;
     expected = { read = 65536; write = 65536; };
   };
+  testEenFactorVoorForward = {
+    expr = lib.unique (map (r: r.policy) (a { homelab.auth.beleid = "one_factor"; }).access_control.rules);
+    expected = [ "one_factor" ];
+  };
+  testEenFactorVoorOidc = {
+    expr = (a { homelab.auth.beleid = "one_factor"; }).identity_providers.oidc.authorization_policies.git.rules;
+    expected = [{ policy = "one_factor"; subject = "group:git_mensen"; }];
+  };
 }

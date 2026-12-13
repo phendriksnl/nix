@@ -1,7 +1,7 @@
 # Login voor alles: Authelia met LLDAP als gebruikersbron. Wordt later ook de centrale login buiten
 # deze machine (vervangt Kanidm), daarom alles afgeleid van homelab.domein.
-#   - auth = "oidc":    OIDC-client <naam>, alleen toegankelijk voor groep <groep> (2FA)
-#   - auth = "forward": access_control-regel op <sub>.<domein> voor groep <groep> (2FA)
+#   - auth = "oidc":    OIDC-client <naam>, alleen toegankelijk voor groep <groep> (homelab.auth.beleid)
+#   - auth = "forward": access_control-regel op <sub>.<domein> voor groep <groep> (homelab.auth.beleid)
 # Geheimen (sops): authelia/{jwt,sessie,opslag,oidc-hmac,oidc-sleutel} en per OIDC-dienst
 # authelia/oidc/<naam> (pbkdf2-hash van het client-secret; het platte secret krijgt de dienst zelf).
 { config, lib, ... }:
@@ -86,7 +86,7 @@ in
           rules = lib.mapAttrsToList (_: d: {
             domain = d.hosts;
             subject = [ "group:${d.groep}" ];
-            policy = "two_factor";
+            policy = cfg.auth.beleid;
           }) forwardDiensten;
         };
 
@@ -94,7 +94,7 @@ in
         identity_providers.oidc = {
           authorization_policies = lib.mapAttrs (_: d: {
             default_policy = "deny";
-            rules = [{ policy = "two_factor"; subject = "group:${d.groep}"; }];
+            rules = [{ policy = cfg.auth.beleid; subject = "group:${d.groep}"; }];
           }) oidcDiensten;
           clients = lib.mapAttrsToList (naam: d: {
             client_id = naam;

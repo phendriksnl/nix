@@ -72,6 +72,11 @@ in
         description = "Enige adres waarvan X-Forwarded-* vertrouwd wordt (achter-proxy).";
       };
     };
+    auth.beleid = mkOption {
+      type = types.enum [ "one_factor" "two_factor" ];
+      default = "two_factor";
+      description = "Authelia-niveau voor alle diensten: one_factor = alleen wachtwoord, two_factor = ook TOTP/WebAuthn.";
+    };
     mail = {
       enable = mkEnableOption "uitgaande mail (SMTP) voor Authelia en diensten";
       host = mkOption { type = types.str; default = ""; };

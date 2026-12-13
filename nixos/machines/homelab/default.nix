@@ -8,6 +8,8 @@
 
   homelab.enable = true;
   homelab.domein = "lab.barfu.nl";
+  # Keuze Patrick (2026-12-13): inloggen met alleen wachtwoord, geen TOTP/WebAuthn.
+  homelab.auth.beleid = "one_factor";
 
   # Verzamelsite (lab.barfu.nl / dashboard.lab.barfu.nl): projecten en links naar buiten deze machine.
   homelab.overzicht = {

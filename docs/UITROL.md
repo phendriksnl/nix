@@ -40,7 +40,7 @@ niet terug: `ssh root@10.10.20.150 systemctl restart lldap lldap-inrichten authe
   en zet `admin` in beide groepen: zo kom je de eerste keer via Authelia (2FA) bij https://lldap.lab.barfu.nl.
 - Maak daar de gebruiker `patrick` in beide groepen (of via `ssh -L 17170:127.0.0.1:17170` zonder Authelia).
 - Wachtwoord vergeten/resetten gaat via de LLDAP-UI (Authelia's reset staat uit: de bind-gebruiker is alleen-lezen).
-- 2FA registreren in Authelia: de bevestigingscode staat (zolang mail uit staat) in
+- Inlogniveau: `homelab.auth.beleid` (VM: alleen wachtwoord). Bij two_factor: de bevestigingscode voor 2FA staat (zolang mail uit staat) in
   `/var/lib/authelia-main/meldingen.txt` op de VM.
 
 ## 4. Bereikbaar maken (gateway)
