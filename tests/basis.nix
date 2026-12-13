@@ -47,6 +47,17 @@ lib.runTests {
     expr = builtins.any (e: e.url == "http://127.0.0.1:3002") c.services.gatus.settings.endpoints;
     expected = false;
   };
+  testGeenPostgresPadZonderDb = {
+    expr = builtins.elem "/var/backup/postgresql"
+      (basis { homelab.diensten.git.db = false; }).services.restic.backups.homelab.paths;
+    expected = false;
+  };
+  # Caddy krijgt via reverse_proxy de originele Host; de whoami-site moet op poort matchen, niet op host.
+  testWhoamiLuistertOpPoort = {
+    expr = let c = basis { homelab.diensten.whoami.enable = true; }; in
+      lib.hasInfix "bind 127.0.0.1" (c.services.caddy.virtualHosts.":8999".extraConfig or "");
+    expected = true;
+  };
   testWhoamiStandaardUit = {
     expr = c.homelab.diensten ? whoami && c.homelab.diensten.whoami.enable;
     expected = false;

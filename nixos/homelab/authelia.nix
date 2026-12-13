@@ -8,10 +8,11 @@
 let
   cfg = config.homelab;
   baseDn = lib.concatMapStringsSep "," (d: "dc=${d}") (lib.splitString "." cfg.domein);
-  eigenaar = { owner = "authelia-main"; };
+  eigenaar = { owner = "authelia-main"; restartUnits = [ "authelia-main.service" ]; };
 
   oidcDiensten = lib.filterAttrs (_: d: d.auth == "oidc") cfg.actief;
   forwardDiensten = lib.filterAttrs (_: d: d.auth == "forward") cfg.actief;
+  heeftOidc = oidcDiensten != { };
 in
 {
   config = lib.mkIf cfg.enable {
@@ -38,8 +39,9 @@ in
         jwtSecretFile = config.sops.secrets."authelia/jwt".path;
         sessionSecretFile = config.sops.secrets."authelia/sessie".path;
         storageEncryptionKeyFile = config.sops.secrets."authelia/opslag".path;
-        oidcHmacSecretFile = config.sops.secrets."authelia/oidc-hmac".path;
-        oidcIssuerPrivateKeyFile = config.sops.secrets."authelia/oidc-sleutel".path;
+        # OIDC alleen aan als er een OIDC-dienst is: Authelia weigert te starten met nul clients.
+        oidcHmacSecretFile = if heeftOidc then config.sops.secrets."authelia/oidc-hmac".path else null;
+        oidcIssuerPrivateKeyFile = if heeftOidc then config.sops.secrets."authelia/oidc-sleutel".path else null;
       };
       environmentVariables = {
         AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = config.sops.secrets."authelia/ldap".path;
@@ -57,6 +59,8 @@ in
           base_dn = baseDn;
           user = "uid=authelia,ou=people,${baseDn}";
         };
+        # Bind-gebruiker is alleen-lezen: wachtwoord resetten gaat via LLDAP zelf.
+        authentication_backend.password_reset.disable = true;
 
         session.cookies = [{
           domain = cfg.domein;
@@ -83,6 +87,7 @@ in
           }) forwardDiensten;
         };
 
+      } // lib.optionalAttrs heeftOidc {
         identity_providers.oidc = {
           authorization_policies = lib.mapAttrs (_: d: {
             default_policy = "deny";

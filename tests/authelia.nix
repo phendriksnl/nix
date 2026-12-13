@@ -65,6 +65,28 @@ lib.runTests {
     expr = (basis { }).systemd.services.lldap-inrichten.serviceConfig.RuntimeDirectoryMode;
     expected = "0700";
   };
+  # Zonder OIDC-diensten moet Authelia OIDC helemaal uit hebben (anders start Authelia niet).
+  testGeenOidcZonderOidcDiensten = {
+    expr = let c = basis { homelab.diensten.git.auth = "forward"; }; in
+      [ (c.services.authelia.instances.main.settings ? identity_providers)
+        c.services.authelia.instances.main.secrets.oidcHmacSecretFile ];
+    expected = [ false null ];
+  };
+  testWachtwoordResetUit = {
+    expr = (a { }).authentication_backend.password_reset.disable;
+    expected = true;
+  };
+  testGeheimenHerstartenDiensten = {
+    expr = let c = basis { }; in
+      builtins.elem "lldap.service" c.sops.secrets."lldap/admin".restartUnits
+      && builtins.elem "lldap-inrichten.service" c.sops.secrets."lldap/authelia".restartUnits
+      && builtins.elem "authelia-main.service" c.sops.secrets."authelia/jwt".restartUnits;
+    expected = true;
+  };
+  testLldapHerstartBijFout = {
+    expr = (basis { }).systemd.services.lldap.serviceConfig.Restart;
+    expected = "on-failure";
+  };
   testLldapBaseDn = {
     expr = (basis { }).services.lldap.settings.ldap_base_dn;
     expected = "dc=test,dc=nl";

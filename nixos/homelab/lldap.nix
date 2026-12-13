@@ -16,8 +16,8 @@ in
       tegel = { titel = "Gebruikers"; icoon = "si:ldap"; };
     };
 
-    sops.secrets."lldap/admin" = { };
-    sops.secrets."lldap/authelia" = { };
+    sops.secrets."lldap/admin".restartUnits = [ "lldap.service" "lldap-inrichten.service" ];
+    sops.secrets."lldap/authelia".restartUnits = [ "lldap-inrichten.service" ];
 
     services.lldap = {
       enable = true;
@@ -33,7 +33,12 @@ in
         force_ldap_user_pass_reset = "always";
       };
     };
-    systemd.services.lldap.serviceConfig.LoadCredential = [ "admin:${config.sops.secrets."lldap/admin".path}" ];
+    systemd.services.lldap.serviceConfig = {
+      LoadCredential = [ "admin:${config.sops.secrets."lldap/admin".path}" ];
+      # Na de eerste boot (nog geen host-sleutel in sops) vanzelf herstellen zodra geheimen er zijn.
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
 
     systemd.services.lldap-inrichten = {
       description = "LLDAP: groepen en Authelia-bind-gebruiker aanmaken";

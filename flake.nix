@@ -94,6 +94,11 @@
         } // lib.optionalAttrs (system == "x86_64-linux") {
           # De homelab-VM moet volledig bouwen (o.a. sops-manifest: alle geheimen moeten bestaan).
           homelab-bouw = self.nixosConfigurations.homelab.config.system.build.toplevel;
+          # Root-bestandssysteem groeit mee als de VM-schijf later groter wordt.
+          homelab-root-groeit =
+            assert lib.assertMsg self.nixosConfigurations.homelab.config.fileSystems."/".autoResize
+              "fileSystems./.autoResize staat uit";
+            pkgs.writeText "homelab-root-groeit" "ok";
           # Schijfindeling voor nixos-anywhere en de installatie-ISO moeten evalueren.
           homelab-disko = pkgs.writeText "homelab-disko"
             (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.diskoScript.drvPath);

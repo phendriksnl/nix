@@ -9,5 +9,6 @@
 
   boot.loader.grub.enable = true; # apparaat zet disko (EF02-partitie)
   boot.growPartition = true;
+  fileSystems."/".autoResize = true;
   services.qemuGuest.enable = true;
 }
