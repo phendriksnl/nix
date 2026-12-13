@@ -101,4 +101,9 @@ lib.runTests {
       (a { homelab.diensten.notities.aliassen = [ "@" ]; }).access_control.rules);
     expected = { domain = [ "notities.test.nl" "test.nl" ]; subject = [ "group:lezers" ]; policy = "two_factor"; };
   };
+  # Cookies van *.barfu.nl (oude Kanidm/oauth2-proxy-login) gaan mee naar *.lab.barfu.nl: 4 KB gaf 431.
+  testGroteHeadersPassen = {
+    expr = (a { }).server.buffers;
+    expected = { read = 65536; write = 65536; };
+  };
 }

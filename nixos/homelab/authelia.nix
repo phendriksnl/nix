@@ -62,6 +62,9 @@ in
         # Bind-gebruiker is alleen-lezen: wachtwoord resetten gaat via LLDAP zelf.
         authentication_backend.password_reset.disable = true;
 
+        # Ruime buffers: browsers sturen ook cookies van het bovenliggende domein mee (4 KB standaard gaf 431).
+        server.buffers = { read = 65536; write = 65536; };
+
         session.cookies = [{
           domain = cfg.domein;
           authelia_url = "https://auth.${cfg.domein}";
