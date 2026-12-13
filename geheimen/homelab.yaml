@@ -25,7 +25,7 @@ tuwunel:
     registratie: ENC[AES256_GCM,data:9uQlVOHg2q5irYLDeRa7/rt+jDV9L4navN0HG/G/0hE=,iv:yJVDX72Ifc5fKzQwu9YC7OYtzmNM2LIn7XIp+WaUMac=,tag:T3YJfIoH7nKsvQpAK6ayCA==,type:str]
 litellm:
     master: ENC[AES256_GCM,data:LjhW+i1MFmqonf4vvuXlLc/69pz4SFLBJdVkuDzP3WY4G4i6qTXX7tpGkQ==,iv:aMnx9fdIdUmu+xBLN6+AT7ED6eSE1J3KCkU3x1FNOFk=,tag:vLkO9swCvFlwJDKSypiChA==,type:str]
-    openrouter: ENC[AES256_GCM,data:ascwxR/40CG+Ks2E,iv:dr4/0DzdZ+ZlUrrSnnb+VuYwiPCFX/MFWHOCMI6D8x0=,tag:d0bapN3JaeXRkcaS9IzW1Q==,type:str]
+    openrouter: ENC[AES256_GCM,data:kEta9kEEhdoMLLOW3ZI7kFbRt4FkELjQ+OG7vXsMW3Wbw9mpaAxV9tY7gvKMc0DyXyRR50DUN7VcE9VOyabVL2uI9nCRfI00+Q==,iv:pvokhhGO4EfydWg4owTKS7pws+MsSqiTf6IliXif+Bs=,tag:0UOKslBJJ6VdT88r228Cew==,type:str]
 open-webui:
     sleutel: ENC[AES256_GCM,data:TeyygshR0FiKgQ1qajA3Ee1MK9NKEu+UwY/lJcmB52WbsmO1wCtnQz6P1A==,iv:fUUiH16XyqoxKDGlKR9jnrjockjoEiY+QeOtMtCAJcA=,tag:mApjja7f5szgoAuXTbZuCQ==,type:str]
 mediamtx:
@@ -53,7 +53,7 @@ sops:
             arDZG/QzhqqTkj5IBBfZZsQTUqOa+NAQeNTeYSGLTlMfUFB3Qj2hVg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age12twrcyzhqef7lkg0zk0gzc3330twyjd7geym4rya59k66nnt6fcq52rgan
-    lastmodified: "2026-12-13T20:51:22Z"
-    mac: ENC[AES256_GCM,data:KizPOV/w6UcGWdWtDsVeRQoqHELUMVsNCGm32hoyfnTPQdFoI4HdCyz8+h/QoYFnFLakVGNYI4041v9ULLTpL295wxjwiGeoIB0d4dhkXxwQTiQ/uz18BOgqBK7iBAI/e4ivdLbN4cT3p2QYXnUAhWkLfOxSwoIBa924OrRU/6Y=,iv:cq2EpBXHNfarBbZCS9GtH13p+qhqCOW90P+RD4QHOj8=,tag:uREtqBUXWrzlxm/eJUjFAQ==,type:str]
+    lastmodified: "2026-12-13T21:17:38Z"
+    mac: ENC[AES256_GCM,data:+WAB7ZvayiWHvGBQLj41OqKzmmdySn6KEsrnFtPO1wxPTLNWt/qOuyGWqH5BmtvsfC6uVY2tGw0mfTgYHV9+Viw5ZmQ2Cv9r1SVeVqiG8vBYIDPq2/+Efs1Rmy3oc7ookze0omVUf4KvLMduXmIx7i/WWj7lqIPpqhnc6xxFM0E=,iv:DkoPy8KNMCF1YbRMYV2PA8gCKG8aeeqhZXmziiyNo9Q=,tag:KWU5fxfLpF9edTpsZzwPNA==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3
