@@ -5,3 +5,4 @@ in
 import ./opties.nix { inherit lib; }
 ++ import ./caddy.nix { inherit lib machine; }
 ++ import ./authelia.nix { inherit lib machine; }
+++ import ./basis.nix { inherit lib machine; }

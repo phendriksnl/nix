@@ -5,5 +5,9 @@
     ./caddy.nix
     ./lldap.nix
     ./authelia.nix
+    ./postgres.nix
+    ./restic.nix
+    ./overzicht.nix
+    ./diensten/whoami.nix
   ];
 }
