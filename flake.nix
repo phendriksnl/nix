@@ -38,6 +38,14 @@
         in
         { inherit dev; default = dev; });
 
+      # Blijvende omgeving: home-manager switch --flake github:phendriksnl/nix#deck
+      homeModules.dev = ./home/dev.nix;
+
+      homeConfigurations.deck = home-manager.lib.homeManagerConfiguration {
+        pkgs = pkgsVoor "x86_64-linux";
+        modules = [ self.homeModules.dev ./home/deck.nix ];
+      };
+
       checks = forSystemen (system:
         let
           pkgs = pkgsVoor system;
@@ -45,6 +53,9 @@
         in
         {
           dev-shell = shell;
+        } // lib.optionalAttrs (system == "x86_64-linux") {
+          home-deck = self.homeConfigurations.deck.activationPackage;
+        } // {
           # Alle tools uit de pakketlijst moeten in de shell te vinden zijn.
           dev-tools = pkgs.runCommand "dev-tools-check" { nativeBuildInputs = import ./pakketten/dev.nix pkgs; } ''
             export HOME=$TMPDIR

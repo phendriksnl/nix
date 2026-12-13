@@ -30,3 +30,18 @@ flake.nix
 `nix develop github:phendriksnl/nix#dev` haalt alleen `nixpkgs` en `nixpkgs-unstable` op; serverzaken
 (sops-nix e.d.) worden nooit in `devShells` gebruikt. Werkt op x86_64-linux en aarch64-linux; pakketten
 die op een platform niet bestaan vallen automatisch weg. De lijst staat in `pakketten/dev.nix`.
+
+## Home Manager (blijvend)
+
+```sh
+nix run home-manager/release-26.05 -- switch -b hm-oud --flake github:phendriksnl/nix#deck
+```
+
+- `-b hm-oud`: bestaande bestanden (zoals `~/.bashrc`) worden hernoemd naar `*.hm-oud` in plaats van dat de
+  switch stopt. Zet daarna eigen regels die je mist in `home/`.
+- Overstap vanaf `nix profile`: haal eerst dubbele pakketten weg (`nix profile list`, dan
+  `nix profile remove <naam>`), anders botsen ze met Home Manager.
+- Op een andere machine/gebruiker: maak een eigen `homeConfigurations.<naam>` met `homeModules.dev` en
+  zet `ik.naam`/`ik.email`.
+- gemini-cli geeft een waarschuwing (upstream vervangen door Antigravity CLI); staat er nog in tot er een
+  opvolger in nixpkgs is.
