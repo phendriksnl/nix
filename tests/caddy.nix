@@ -72,4 +72,15 @@ lib.runTests {
     expr = builtins.any (lib.hasInfix "http://lldap.test.nl") (hosts { });
     expected = true;
   };
+  testCaddyExtraVoorAuth = {
+    expr = let t = (vhost { homelab.diensten.notities.caddyExtra = "header X-Proef ja"; } "http://notities.test.nl").extraConfig;
+               idx = sub: builtins.stringLength (builtins.head (lib.splitString sub t)); in
+      idx "header X-Proef ja" < idx "forward_auth";
+    expected = true;
+  };
+  testForwardPadenAlleenPad = {
+    expr = let t = (vhost { homelab.diensten.notities.forwardPaden = [ "/admin*" ]; } "http://notities.test.nl").extraConfig; in
+      lib.hasInfix "@login path /admin*" t && lib.hasInfix "forward_auth @login" t;
+    expected = true;
+  };
 }

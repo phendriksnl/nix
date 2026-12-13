@@ -3,7 +3,7 @@
 #   - auth = "oidc":    OIDC-client <naam>, alleen toegankelijk voor groep <groep> (homelab.auth.beleid)
 #   - auth = "forward": access_control-regel op <sub>.<domein> voor groep <groep> (homelab.auth.beleid)
 # Geheimen (sops): authelia/{jwt,sessie,opslag,oidc-hmac,oidc-sleutel} en per OIDC-dienst
-# authelia/oidc/<naam> (pbkdf2-hash van het client-secret; het platte secret krijgt de dienst zelf).
+# authelia/oidc/<naam> (plat client-secret; de dienst leest dezelfde sleutel met eigen eigenaar).
 { config, lib, ... }:
 let
   cfg = config.homelab;

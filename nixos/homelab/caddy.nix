@@ -7,8 +7,8 @@ let
   achterProxy = cfg.tls.modus == "achter-proxy";
   naam = d: lib.concatMapStringsSep ", " (h: if achterProxy then "http://${h}" else h) d.hosts;
 
-  forwardAuth = ''
-    forward_auth 127.0.0.1:9091 {
+  forwardAuth = matcher: ''
+    forward_auth ${matcher}127.0.0.1:9091 {
       uri /api/authz/forward-auth
       # Altijd de echte host/uri meegeven: nooit wat de client (via de vertrouwde gateway) meestuurt.
       header_up X-Forwarded-Host {host}
@@ -29,7 +29,11 @@ in
         }
       '';
       virtualHosts = lib.mapAttrs' (_: d: lib.nameValuePair (naam d) {
-        extraConfig = lib.optionalString (d.auth == "forward") forwardAuth + ''
+        extraConfig = d.caddyExtra
+          + lib.optionalString (d.auth == "forward") (
+            if d.forwardPaden == [ ] then forwardAuth ""
+            else "@login path ${lib.concatStringsSep " " d.forwardPaden}\n" + forwardAuth "@login ")
+          + ''
           reverse_proxy ${d.upstream}:${toString d.poort}
         '';
       }) cfg.actief;

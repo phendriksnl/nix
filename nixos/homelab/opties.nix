@@ -25,6 +25,17 @@ let
         default = "forward";
         description = "oidc = dienst logt zelf in via Authelia; forward = Caddy vraagt Authelia; geen = open.";
       };
+      caddyExtra = mkOption {
+        type = types.lines;
+        default = "";
+        description = "Extra Caddy-regels bovenaan de vhost, vóór de login (bv. .well-known).";
+      };
+      forwardPaden = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [ "/admin*" ];
+        description = "Alleen bij auth = forward: leeg = hele host achter de login, anders alleen deze paden.";
+      };
       groep = mkOption { type = types.str; default = "homelab_users"; description = "LLDAP-groep met toegang."; };
       oidc.redirectPaden = mkOption {
         type = types.listOf types.str;
