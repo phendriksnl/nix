@@ -1,20 +1,13 @@
-# Proxmox-VM: image, bootloader en bestandssysteem komen uit de proxmox-image-module van nixpkgs.
-# Zelfde config voor het image (nix build .#homelab-image) als voor latere nixos-rebuilds.
+# Proxmox-VM (q35/seabios, virtio-schijf). Installatie: nixos-anywhere vanaf de installatie-ISO
+# (zie scripts/maak-vm.sh); de schijfindeling staat in schijf.nix (disko).
 { modulesPath, ... }:
 {
-  imports = [ (modulesPath + "/virtualisation/proxmox-image.nix") ];
+  imports = [
+    (modulesPath + "/profiles/qemu-guest.nix")
+    ./schijf.nix
+  ];
 
-  proxmox = {
-    qemuConf = {
-      name = "homelab";
-      cores = 6;
-      memory = 24576;
-      net0 = "virtio=00:00:00:00:00:00,bridge=vmbr0,firewall=0";
-      agent = true;
-    };
-    # Geneste virtualisatie voor de Incus-VM's (HAOS).
-    qemuExtraConf.cpu = "host";
-  };
-
+  boot.loader.grub.enable = true; # apparaat zet disko (EF02-partitie)
+  boot.growPartition = true;
   services.qemuGuest.enable = true;
 }

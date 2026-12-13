@@ -3,5 +3,7 @@
   imports = [
     ./opties.nix
     ./caddy.nix
+    ./lldap.nix
+    ./authelia.nix
   ];
 }

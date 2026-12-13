@@ -87,7 +87,7 @@
 
           # Unit-tests van de homelab-modules (puur evaluatie).
           homelab-tests =
-            let fouten = import ./tests { inherit lib; homelabModule = self.nixosModules.homelab; };
+            let fouten = import ./tests { inherit lib; homelabModule = self.nixosModules.homelab; sopsModule = sops-nix.nixosModules.sops; };
             in pkgs.runCommand "homelab-tests" { } (
               if fouten == [ ] then "touch $out"
               else "echo ${lib.escapeShellArg (builtins.toJSON fouten)}; exit 1");

@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Maakt de homelab-VM op Proxmox uit het VMA-image van deze flake.
-# Gebruik:  scripts/maak-vm.sh <vmid> <proxmox-host> <storage> [schijfgrootte]
-#   bv.     scripts/maak-vm.sh 150 root@slachtedyk storage 250G
+# Maakt de homelab-VM op Proxmox en installeert hem met nixos-anywhere. Geen KVM nodig op deze machine.
+# Gebruik:  scripts/maak-vm.sh <vmid> <proxmox-host> <storage> [schijf-GB]
+#   bv.     scripts/maak-vm.sh 150 root@slachtedyk storage 250
 # Vereist: ssh als root naar de Proxmox-host; de VMID moet vrij zijn.
+# Het IP van VM en installer staat in nixos/machines/homelab/netwerk.nix.
 set -euo pipefail
 
 vmid=${1:?vmid}
 pve=${2:?proxmox-host (bv. root@slachtedyk)}
 storage=${3:?storage (bv. storage)}
-grootte=${4:-250G}
+gb=${4:-250}
 
 cd "$(dirname "$0")/.."
-image=$(nix build --no-link --print-out-paths .#homelab-image)
-vma=$(find "$image" -name '*.vma.zst' | head -n1)
-[ -n "$vma" ] || { echo "geen .vma.zst in $image" >&2; exit 1; }
+ip=$(nix eval --raw .#nixosConfigurations.homelab.config.systemd.network.networks.10-lan.address --apply 'a: builtins.head (builtins.split "/" (builtins.head a))')
+iso=$(find "$(nix build --no-link --print-out-paths .#installer-iso)" -name '*.iso' | head -n1)
+isonaam=$(basename "$iso")
 
 # shellcheck disable=SC2029 # vmid hoort client-side ingevuld te worden
 if ssh "$pve" qm status "$vmid" >/dev/null 2>&1; then
@@ -21,16 +22,27 @@ if ssh "$pve" qm status "$vmid" >/dev/null 2>&1; then
   exit 1
 fi
 
-doel="/var/lib/vz/dump/vzdump-qemu-$vmid-homelab.vma.zst"
-scp "$vma" "$pve:$doel"
-# Argumenten: doel vmid storage grootte (uitgevoerd op de Proxmox-host)
-ssh "$pve" bash -s -- "$doel" "$vmid" "$storage" "$grootte" <<'OP'
+scp "$iso" "$pve:/var/lib/vz/template/iso/$isonaam"
+ssh "$pve" bash -s -- "$vmid" "$storage" "$gb" "$isonaam" <<'OP'
 set -euo pipefail
-doel=$1 vmid=$2 storage=$3 grootte=$4
-qmrestore "$doel" "$vmid" --storage "$storage" --unique 1
-qm set "$vmid" --name homelab --cores 6 --cpu host --memory 24576 --agent enabled=1 --onboot 1
-qm resize "$vmid" virtio0 "$grootte"
-rm -f "$doel"
+vmid=$1 storage=$2 gb=$3 iso=$4
+qm create "$vmid" --name homelab --machine q35 --ostype l26 \
+  --cores 6 --cpu host --memory 24576 --balloon 0 \
+  --net0 virtio,bridge=vmbr0 --scsihw virtio-scsi-single \
+  --virtio0 "$storage:$gb,discard=on,iothread=1" \
+  --ide2 "local:iso/$iso,media=cdrom" --boot 'order=virtio0;ide2' \
+  --serial0 socket --agent enabled=1 --onboot 1
 qm start "$vmid"
 OP
-echo "VM $vmid gestart. Volgende stap: host-sleutel in .sops.yaml (zie docs/UITROL.md)."
+
+echo "Wachten tot de installer op $ip luistert..."
+for _ in $(seq 60); do
+  ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=3 "root@$ip" true 2>/dev/null && break
+  sleep 5
+done
+
+nix run github:nix-community/nixos-anywhere -- --flake .#homelab --target-host "root@$ip"
+
+# shellcheck disable=SC2029
+ssh "$pve" qm set "$vmid" --delete ide2
+echo "Klaar: VM $vmid draait NixOS op $ip. Volgende stap: docs/UITROL.md (host-sleutel in .sops.yaml)."

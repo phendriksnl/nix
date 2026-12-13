@@ -1,0 +1,108 @@
+# Login voor alles: Authelia met LLDAP als gebruikersbron. Wordt later ook de centrale login buiten
+# deze machine (vervangt Kanidm), daarom alles afgeleid van homelab.domein.
+#   - auth = "oidc":    OIDC-client <naam>, alleen toegankelijk voor groep <groep> (2FA)
+#   - auth = "forward": access_control-regel op <sub>.<domein> voor groep <groep> (2FA)
+# Geheimen (sops): authelia/{jwt,sessie,opslag,oidc-hmac,oidc-sleutel} en per OIDC-dienst
+# authelia/oidc/<naam> (pbkdf2-hash van het client-secret; het platte secret krijgt de dienst zelf).
+{ config, lib, ... }:
+let
+  cfg = config.homelab;
+  baseDn = lib.concatMapStringsSep "," (d: "dc=${d}") (lib.splitString "." cfg.domein);
+  eigenaar = { owner = "authelia-main"; };
+
+  oidcDiensten = lib.filterAttrs (_: d: d.auth == "oidc") cfg.actief;
+  forwardDiensten = lib.filterAttrs (_: d: d.auth == "forward") cfg.actief;
+in
+{
+  config = lib.mkIf cfg.enable {
+    homelab.diensten.auth = {
+      poort = 9091;
+      auth = "geen";
+      paden = [ "/var/lib/authelia-main" ];
+      tegel = { titel = "Inloggen"; icoon = "si:authelia"; };
+    };
+
+    sops.secrets = {
+      "authelia/jwt" = eigenaar;
+      "authelia/sessie" = eigenaar;
+      "authelia/opslag" = eigenaar;
+      "authelia/oidc-hmac" = eigenaar;
+      "authelia/oidc-sleutel" = eigenaar;
+      # Zelfde waarde als lldap/admin, maar leesbaar voor Authelia.
+      "authelia/ldap" = eigenaar // { key = "lldap/admin"; };
+    } // lib.mapAttrs' (naam: _: lib.nameValuePair "authelia/oidc/${naam}" eigenaar) oidcDiensten;
+
+    services.authelia.instances.main = {
+      enable = true;
+      secrets = {
+        jwtSecretFile = config.sops.secrets."authelia/jwt".path;
+        sessionSecretFile = config.sops.secrets."authelia/sessie".path;
+        storageEncryptionKeyFile = config.sops.secrets."authelia/opslag".path;
+        oidcHmacSecretFile = config.sops.secrets."authelia/oidc-hmac".path;
+        oidcIssuerPrivateKeyFile = config.sops.secrets."authelia/oidc-sleutel".path;
+      };
+      environmentVariables = {
+        AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = config.sops.secrets."authelia/ldap".path;
+        # Maakt {{ secret "pad" }} in de config mogelijk (client-secrets niet in de Nix-store).
+        X_AUTHELIA_CONFIG_FILTERS = "template";
+      };
+      settings = {
+        theme = "auto";
+        server.address = "tcp://127.0.0.1:9091/";
+        log.level = "info";
+
+        authentication_backend.ldap = {
+          implementation = "lldap";
+          address = "ldap://127.0.0.1:3890";
+          base_dn = baseDn;
+          user = "uid=admin,ou=people,${baseDn}";
+        };
+
+        session.cookies = [{
+          domain = cfg.domein;
+          authelia_url = "https://auth.${cfg.domein}";
+        }];
+
+        storage.local.path = "/var/lib/authelia-main/db.sqlite3";
+
+        notifier = if cfg.mail.enable then {
+          smtp = {
+            address = "submission://${cfg.mail.host}:${toString cfg.mail.poort}";
+            sender = cfg.mail.van;
+          };
+        } else {
+          filesystem.filename = "/var/lib/authelia-main/meldingen.txt";
+        };
+
+        access_control = {
+          default_policy = "deny";
+          rules = lib.mapAttrsToList (_: d: {
+            domain = [ "${d.sub}.${cfg.domein}" ];
+            subject = [ "group:${d.groep}" ];
+            policy = "two_factor";
+          }) forwardDiensten;
+        };
+
+        identity_providers.oidc = {
+          authorization_policies = lib.mapAttrs (_: d: {
+            default_policy = "deny";
+            rules = [{ policy = "two_factor"; subject = "group:${d.groep}"; }];
+          }) oidcDiensten;
+          clients = lib.mapAttrsToList (naam: d: {
+            client_id = naam;
+            client_name = d.tegel.titel;
+            client_secret = ''{{ secret "${config.sops.secrets."authelia/oidc/${naam}".path}" }}'';
+            authorization_policy = naam;
+            redirect_uris = map (p: "https://${d.sub}.${cfg.domein}${p}") d.oidc.redirectPaden;
+            scopes = [ "openid" "profile" "email" "groups" ];
+          }) oidcDiensten;
+        };
+      };
+    };
+
+    systemd.services.authelia-main = {
+      after = [ "lldap.service" ];
+      wants = [ "lldap.service" ];
+    };
+  };
+}

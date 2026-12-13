@@ -1,16 +1,13 @@
 # De all-in-one homelab-VM. Alleen hier staan machine-specifieke waarden (VMID, IP).
-# VMID 150 op Proxmox-node met bridge vmbr0; schijf wordt na import vergroot naar 250 GB (scripts/maak-vm.sh).
+# VMID 150, bridge vmbr0, 250 GB schijf; aanmaken + installeren met scripts/maak-vm.sh.
 { ... }:
 {
-  imports = [ ./hardware.nix ];
+  imports = [ ./hardware.nix ./netwerk.nix ];
 
-  networking = {
-    hostName = "homelab";
-    useDHCP = false;
-    interfaces.ens18.ipv4.addresses = [{ address = "10.10.20.150"; prefixLength = 24; }];
-    defaultGateway = "10.10.20.10";
-    nameservers = [ "10.10.20.10" ];
-  };
+  networking.hostName = "homelab";
+
+  homelab.enable = true;
+  homelab.domein = "lab.barfu.nl";
 
   sops = {
     defaultSopsFile = ../../../geheimen/homelab.yaml;

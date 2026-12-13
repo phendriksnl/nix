@@ -1,0 +1,56 @@
+{ lib, machine }:
+let
+  basis = extra: machine (lib.recursiveUpdate {
+    homelab.enable = true;
+    homelab.domein = "test.nl";
+    homelab.diensten.git = {
+      sub = "git"; poort = 3000; auth = "oidc"; groep = "git_mensen";
+      oidc.redirectPaden = [ "/user/oauth2/authelia/callback" ];
+    };
+    homelab.diensten.notities = { sub = "notities"; poort = 3001; auth = "forward"; groep = "lezers"; };
+    homelab.diensten.uit = { enable = false; sub = "uit"; poort = 3002; auth = "oidc"; };
+  } extra);
+  a = cfg: (basis cfg).services.authelia.instances.main.settings;
+  clients = cfg: (a cfg).identity_providers.oidc.clients;
+  client = cfg: id: builtins.head (builtins.filter (c: c.client_id == id) (clients cfg));
+in
+lib.runTests {
+  testOidcClientRedirect = {
+    expr = (client { } "git").redirect_uris;
+    expected = [ "https://git.test.nl/user/oauth2/authelia/callback" ];
+  };
+  testOidcClientAlleenVoorOidcDiensten = {
+    expr = map (c: c.client_id) (clients { });
+    expected = [ "git" ];
+  };
+  testOidcGroepBeleid = {
+    expr = (a { }).identity_providers.oidc.authorization_policies.git.rules;
+    expected = [{ policy = "two_factor"; subject = "group:git_mensen"; }];
+  };
+  testForwardRegelMetGroep = {
+    expr = builtins.any (r: r.domain == [ "notities.test.nl" ] && r.subject == [ "group:lezers" ])
+      (a { }).access_control.rules;
+    expected = true;
+  };
+  testUitgezetteDienstGeenRegel = {
+    expr = builtins.any (r: builtins.elem "uit.test.nl" r.domain) (a { }).access_control.rules;
+    expected = false;
+  };
+  testCookieDomeinIsBasisdomein = {
+    expr = map (c: c.domain) (a { }).session.cookies;
+    expected = [ "test.nl" ];
+  };
+  testAutheliaUrlVolgtDomein = {
+    expr = map (c: c.authelia_url) (a { }).session.cookies;
+    expected = [ "https://auth.test.nl" ];
+  };
+  testLldapBaseDn = {
+    expr = (basis { }).services.lldap.settings.ldap_base_dn;
+    expected = "dc=test,dc=nl";
+  };
+  testAuthEnLdapAlsDienst = {
+    expr = builtins.all (h: builtins.hasAttr h (basis { }).services.caddy.virtualHosts)
+      [ "http://auth.test.nl" "http://ldap.test.nl" ];
+    expected = true;
+  };
+}
