@@ -1,0 +1,11 @@
+# Wie mag de geheimen lezen. Patrick = de ssh-sleutel ~/.ssh/id_ed25519 als age-ontvanger; sops leest die
+# sleutel zelf (SOPS_AGE_SSH_PRIVATE_KEY_FILE, standaard ~/.ssh/id_ed25519).
+# Na de eerste boot komt de host-sleutel van de VM erbij:
+#   ssh-keyscan -t ed25519 <ip> | ssh-to-age   en daarna   sops updatekeys geheimen/homelab.yaml
+keys:
+  - &patrick ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICBlphUAPpNaRKO2MRY1FVyUX1s8ADsFoe+OdIL1nuwo
+creation_rules:
+  - path_regex: geheimen/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *patrick

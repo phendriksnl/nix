@@ -7,9 +7,12 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # Alleen voor NixOS-machines; devShells en homeModules gebruiken dit nooit.
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, sops-nix, ... }:
     let
       lib = nixpkgs.lib;
       systemen = [ "x86_64-linux" "aarch64-linux" ];
@@ -48,6 +51,23 @@
         modules = [ self.homeModules.dev ./home/deck.nix ];
       };
 
+      nixosModules.basis = ./nixos/basis.nix;
+
+      # nixos-rebuild switch --flake github:phendriksnl/nix#homelab --target-host root@<ip>
+      nixosConfigurations.homelab = lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit unstable-voor; };
+        modules = [
+          sops-nix.nixosModules.sops
+          self.nixosModules.basis
+          { nixpkgs.config = config; }
+          ./nixos/machines/homelab
+        ];
+      };
+
+      # Proxmox-backup-image (VMA) van de homelab-VM: nix build .#homelab-image
+      packages.x86_64-linux.homelab-image = self.nixosConfigurations.homelab.config.system.build.VMA;
+
       checks = forSystemen (system:
         let
           pkgs = pkgsVoor system;
@@ -56,6 +76,9 @@
         {
           dev-shell = shell;
         } // lib.optionalAttrs (system == "x86_64-linux") {
+          # De homelab-VM moet evalueren (bouwen kan zonder KVM niet getest worden).
+          homelab-eval = pkgs.writeText "homelab-eval"
+            (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.toplevel.drvPath);
           home-deck = self.homeConfigurations.deck.activationPackage;
 
           # homeModules.dev moet ook werken met kale nixpkgs (zonder onze overlay/unfree-instelling).
