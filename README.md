@@ -45,3 +45,10 @@ nix run home-manager/release-26.05 -- switch -b hm-oud --flake github:phendriksn
   zet `ik.naam`/`ik.email`.
 - gemini-cli geeft een waarschuwing (upstream vervangen door Antigravity CLI); staat er nog in tot er een
   opvolger in nixpkgs is.
+
+## ori
+
+ori (OpenRouter, "Run coding agents through OpenRouter") staat niet in nixpkgs en heeft geen publieke
+GitHub-repo of release-URL om een Nix-derivation op te bouwen (gecontroleerd 2026-12-13). Het blijft daarom
+buiten de pakketlijst: installeer het met de eigen installer van OpenRouter (komt in `~/.local/bin/ori`) en
+werk bij met `ori update`.
