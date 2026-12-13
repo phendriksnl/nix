@@ -56,6 +56,15 @@ lib.runTests {
     expr = builtins.elem "lldap.service" (basis { }).systemd.services.lldap-inrichten.after;
     expected = true;
   };
+  # Geen wachtwoorden in argv: lldap-cli (zet ze in curl/lldap_set_password-argumenten) wordt niet gebruikt.
+  testLldapInrichtingZonderLldapCli = {
+    expr = builtins.any (p: lib.hasInfix "lldap-cli" (toString p)) (basis { }).systemd.services.lldap-inrichten.path;
+    expected = false;
+  };
+  testLldapInrichtingPriveWerkmap = {
+    expr = (basis { }).systemd.services.lldap-inrichten.serviceConfig.RuntimeDirectoryMode;
+    expected = "0700";
+  };
   testLldapBaseDn = {
     expr = (basis { }).services.lldap.settings.ldap_base_dn;
     expected = "dc=test,dc=nl";

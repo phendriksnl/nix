@@ -40,30 +40,29 @@ in
       after = [ "lldap.service" ];
       requires = [ "lldap.service" ];
       wantedBy = [ "multi-user.target" ];
-      path = [ pkgs.lldap-cli pkgs.curl pkgs.jq pkgs.gnugrep ];
-      environment.LLDAP_HTTPURL = "http://127.0.0.1:17170";
+      path = [ pkgs.curl pkgs.jq pkgs.openldap pkgs.coreutils ];
+      environment = {
+        LLDAP_URL = "http://127.0.0.1:17170";
+        LDAP_URI = "ldap://127.0.0.1:3890";
+        BASE_DN = baseDn;
+        DOMEIN = cfg.domein;
+        ADMIN_WW_BESTAND = "%d/admin";
+        AUTHELIA_WW_BESTAND = "%d/authelia";
+        WERKMAP = "%t/lldap-inrichten";
+      };
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        DynamicUser = true;
+        RuntimeDirectory = "lldap-inrichten";
+        RuntimeDirectoryMode = "0700";
         LoadCredential = [
           "admin:${config.sops.secrets."lldap/admin".path}"
           "authelia:${config.sops.secrets."lldap/authelia".path}"
         ];
       };
-      script = ''
-        export LLDAP_PASSWORD="$(cat "$CREDENTIALS_DIRECTORY/admin")"
-        for _ in $(seq 30); do curl -sf "$LLDAP_HTTPURL/health" >/dev/null && break; sleep 1; done
-
-        groepen="$(lldap-cli group list)"
-        for g in homelab_admins homelab_users; do
-          grep -qx "$g" <<<"$groepen" || lldap-cli group add "$g"
-        done
-
-        if ! lldap-cli user list uid | grep -qx authelia; then
-          lldap-cli user add authelia "authelia@${cfg.domein}" -p "$(cat "$CREDENTIALS_DIRECTORY/authelia")"
-        fi
-        lldap-cli user group add authelia lldap_strict_readonly || true
-      '';
+      # Geen wachtwoorden/tokens in argv (zie het script).
+      script = builtins.readFile ./lldap-inrichten.sh;
     };
   };
 }
