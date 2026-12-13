@@ -197,4 +197,5 @@ lib.runTests {
     expr = let m = machine { homelab.enable = false; }; in builtins.all (a: a.assertion) m.assertions;
     expected = true;
   };
+  testCaddySocketMapBestaat = { expr = c.systemd.services.caddy.serviceConfig.RuntimeDirectory; expected = "caddy"; };
 }

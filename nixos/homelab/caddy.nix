@@ -74,6 +74,9 @@ in
       iptables -X homelab-lo 2>/dev/null || true
     '';
 
+    # Map voor de admin-socket (zie globalConfig); systemd maakt hem bij elke start.
+    systemd.services.caddy.serviceConfig.RuntimeDirectory = "caddy";
+
     networking.firewall.allowedTCPPorts = (if achterProxy then [ 80 ] else [ 80 443 ])
       ++ lib.concatMap (d: d.lanPoorten) (builtins.attrValues cfg.actief);
     networking.firewall.allowedUDPPorts = lib.concatMap (d: d.lanUdpPoorten) (builtins.attrValues cfg.actief);
