@@ -99,6 +99,10 @@
             assert lib.assertMsg self.nixosConfigurations.homelab.config.fileSystems."/".autoResize
               "fileSystems./.autoResize staat uit";
             pkgs.writeText "homelab-root-groeit" "ok";
+          # De gegenereerde Caddyfile moet echt parsen (een kapotte reload laat de oude config draaien).
+          homelab-caddy = pkgs.runCommand "homelab-caddy" { nativeBuildInputs = [ pkgs.caddy ]; } ''
+            caddy adapt --adapter caddyfile --config ${self.nixosConfigurations.homelab.config.services.caddy.configFile} > $out
+          '';
           # Schijfindeling voor nixos-anywhere en de installatie-ISO moeten evalueren.
           homelab-disko = pkgs.writeText "homelab-disko"
             (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.diskoScript.drvPath);

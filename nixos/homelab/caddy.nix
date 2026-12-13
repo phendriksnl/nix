@@ -39,7 +39,7 @@ in
           request_header -Remote_Groups
           request_header -Remote_Email
           request_header -Remote_Name
-        '' + d.caddyExtra
+        '' + lib.optionalString (d.caddyExtra != "") (lib.removeSuffix "\n" d.caddyExtra + "\n")
           + lib.optionalString (d.auth == "forward") (
             if d.forwardPaden == [ ] then forwardAuth ""
             else "@login path ${lib.concatStringsSep " " d.forwardPaden}\n" + forwardAuth "@login ")
