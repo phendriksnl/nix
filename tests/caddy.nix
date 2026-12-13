@@ -32,6 +32,11 @@ lib.runTests {
     expr = lib.hasInfix "forward_auth" (vhost { } "http://notities.test.nl").extraConfig;
     expected = true;
   };
+  # Gateway is vertrouwd; X-Forwarded-Host van de client mag niet bepalen welke Authelia-regel geldt.
+  testForwardAuthZetHostZelf = {
+    expr = lib.hasInfix "header_up X-Forwarded-Host {host}" (vhost { } "http://notities.test.nl").extraConfig;
+    expected = true;
+  };
   testGeenForwardAuthOpOidcDienst = {
     expr = lib.hasInfix "forward_auth" (vhost { } "http://git.test.nl").extraConfig;
     expected = false;

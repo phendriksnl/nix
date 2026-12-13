@@ -10,6 +10,10 @@ let
   forwardAuth = ''
     forward_auth 127.0.0.1:9091 {
       uri /api/authz/forward-auth
+      # Altijd de echte host/uri meegeven: nooit wat de client (via de vertrouwde gateway) meestuurt.
+      header_up X-Forwarded-Host {host}
+      header_up X-Forwarded-Uri {uri}
+      header_up X-Forwarded-Proto https
       copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
     }
   '';

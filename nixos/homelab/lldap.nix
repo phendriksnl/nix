@@ -1,6 +1,7 @@
 # Gebruikers en groepen (LLDAP). Admin-UI op ldap.<domein>, alleen voor homelab_admins.
-# Geheim: lldap/admin (wachtwoord van gebruiker admin).
-{ config, lib, ... }:
+# Geheimen: lldap/admin (gebruiker admin), lldap/authelia (alleen-lezen bind-gebruiker voor Authelia).
+# lldap-inrichten zorgt (idempotent) voor de groepen homelab_admins/homelab_users en gebruiker authelia.
+{ config, lib, pkgs, ... }:
 let
   cfg = config.homelab;
   baseDn = lib.concatMapStringsSep "," (d: "dc=${d}") (lib.splitString "." cfg.domein);
@@ -16,6 +17,7 @@ in
     };
 
     sops.secrets."lldap/admin" = { };
+    sops.secrets."lldap/authelia" = { };
 
     services.lldap = {
       enable = true;
@@ -32,5 +34,36 @@ in
       };
     };
     systemd.services.lldap.serviceConfig.LoadCredential = [ "admin:${config.sops.secrets."lldap/admin".path}" ];
+
+    systemd.services.lldap-inrichten = {
+      description = "LLDAP: groepen en Authelia-bind-gebruiker aanmaken";
+      after = [ "lldap.service" ];
+      requires = [ "lldap.service" ];
+      wantedBy = [ "multi-user.target" ];
+      path = [ pkgs.lldap-cli pkgs.curl pkgs.jq pkgs.gnugrep ];
+      environment.LLDAP_HTTPURL = "http://127.0.0.1:17170";
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        LoadCredential = [
+          "admin:${config.sops.secrets."lldap/admin".path}"
+          "authelia:${config.sops.secrets."lldap/authelia".path}"
+        ];
+      };
+      script = ''
+        export LLDAP_PASSWORD="$(cat "$CREDENTIALS_DIRECTORY/admin")"
+        for _ in $(seq 30); do curl -sf "$LLDAP_HTTPURL/health" >/dev/null && break; sleep 1; done
+
+        groepen="$(lldap-cli group list)"
+        for g in homelab_admins homelab_users; do
+          grep -qx "$g" <<<"$groepen" || lldap-cli group add "$g"
+        done
+
+        if ! lldap-cli user list uid | grep -qx authelia; then
+          lldap-cli user add authelia "authelia@${cfg.domein}" -p "$(cat "$CREDENTIALS_DIRECTORY/authelia")"
+        fi
+        lldap-cli user group add authelia lldap_strict_readonly || true
+      '';
+    };
   };
 }

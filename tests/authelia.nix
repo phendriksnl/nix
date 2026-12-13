@@ -44,6 +44,18 @@ lib.runTests {
     expr = map (c: c.authelia_url) (a { }).session.cookies;
     expected = [ "https://auth.test.nl" ];
   };
+  testAutheliaBindtAlsEigenGebruiker = {
+    expr = (a { }).authentication_backend.ldap.user;
+    expected = "uid=authelia,ou=people,dc=test,dc=nl";
+  };
+  testAutheliaGebruiktNietHetAdminWachtwoord = {
+    expr = (basis { }).sops.secrets."authelia/ldap".key;
+    expected = "lldap/authelia";
+  };
+  testLldapInrichtingNaLldap = {
+    expr = builtins.elem "lldap.service" (basis { }).systemd.services.lldap-inrichten.after;
+    expected = true;
+  };
   testLldapBaseDn = {
     expr = (basis { }).services.lldap.settings.ldap_base_dn;
     expected = "dc=test,dc=nl";

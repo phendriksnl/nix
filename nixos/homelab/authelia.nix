@@ -28,8 +28,8 @@ in
       "authelia/opslag" = eigenaar;
       "authelia/oidc-hmac" = eigenaar;
       "authelia/oidc-sleutel" = eigenaar;
-      # Zelfde waarde als lldap/admin, maar leesbaar voor Authelia.
-      "authelia/ldap" = eigenaar // { key = "lldap/admin"; };
+      # Wachtwoord van de alleen-lezen bind-gebruiker 'authelia' (zie lldap.nix: lldap-inrichten).
+      "authelia/ldap" = eigenaar // { key = "lldap/authelia"; };
     } // lib.mapAttrs' (naam: _: lib.nameValuePair "authelia/oidc/${naam}" eigenaar) oidcDiensten;
 
     services.authelia.instances.main = {
@@ -55,7 +55,7 @@ in
           implementation = "lldap";
           address = "ldap://127.0.0.1:3890";
           base_dn = baseDn;
-          user = "uid=admin,ou=people,${baseDn}";
+          user = "uid=authelia,ou=people,${baseDn}";
         };
 
         session.cookies = [{
@@ -101,8 +101,8 @@ in
     };
 
     systemd.services.authelia-main = {
-      after = [ "lldap.service" ];
-      wants = [ "lldap.service" ];
+      after = [ "lldap-inrichten.service" ];
+      wants = [ "lldap-inrichten.service" ];
     };
   };
 }

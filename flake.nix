@@ -92,9 +92,8 @@
               if fouten == [ ] then "touch $out"
               else "echo ${lib.escapeShellArg (builtins.toJSON fouten)}; exit 1");
         } // lib.optionalAttrs (system == "x86_64-linux") {
-          # De homelab-VM moet evalueren (bouwen kan zonder KVM niet getest worden).
-          homelab-eval = pkgs.writeText "homelab-eval"
-            (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.toplevel.drvPath);
+          # De homelab-VM moet volledig bouwen (o.a. sops-manifest: alle geheimen moeten bestaan).
+          homelab-bouw = self.nixosConfigurations.homelab.config.system.build.toplevel;
           # Schijfindeling voor nixos-anywhere en de installatie-ISO moeten evalueren.
           homelab-disko = pkgs.writeText "homelab-disko"
             (builtins.unsafeDiscardStringContext self.nixosConfigurations.homelab.config.system.build.diskoScript.drvPath);
