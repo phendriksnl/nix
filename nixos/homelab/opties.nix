@@ -42,6 +42,11 @@ let
         default = [ ];
         description = "OIDC-callbackpaden, bv. /user/oauth2/authelia/callback.";
       };
+      oidc.authMethode = mkOption {
+        type = types.enum [ "client_secret_basic" "client_secret_post" ];
+        default = "client_secret_basic";
+        description = "Hoe de dienst zijn client-secret aan Authelia geeft (token_endpoint_auth_method).";
+      };
       db = mkOption { type = types.bool; default = false; description = "Eigen PostgreSQL-database + rol."; };
       paden = mkOption { type = types.listOf types.str; default = [ ]; description = "Mappen voor de back-up."; };
       lanPoorten = mkOption { type = types.listOf types.port; default = [ ]; description = "Extra TCP-poorten open op LAN."; };

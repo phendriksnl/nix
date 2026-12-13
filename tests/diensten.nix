@@ -63,4 +63,36 @@ lib.runTests {
   testCalibreUitIsUit = { expr = (uit "calibre-web").services.calibre-web.enable; expected = false; };
   testTheloungePrive = { expr = c.services.thelounge.public; expected = false; };
   testTheloungeUitIsUit = { expr = (uit "thelounge").services.thelounge.enable; expected = false; };
+  testPaperlessOidcRedirect = {
+    expr = (client c "paperless").redirect_uris;
+    expected = [ "https://papier.test.nl/accounts/oidc/authelia/login/callback/" ];
+  };
+  testPaperlessPost = { expr = (client c "paperless").token_endpoint_auth_method; expected = "client_secret_post"; };
+  testPaperlessWebHeeftNetwerk = { expr = c.systemd.services.paperless-web.serviceConfig.PrivateNetwork; expected = false; };
+  testPaperlessUitIsUit = { expr = (uit "paperless").services.paperless.enable; expected = false; };
+  testBookstackOidcRedirect = {
+    expr = (client c "bookstack").redirect_uris;
+    expected = [ "https://wiki.test.nl/oidc/callback" ];
+  };
+  testBookstackZonderNginx = { expr = c.services.nginx.enable; expected = false; };
+  testBookstackLokaal = {
+    expr = lib.hasInfix "bind 127.0.0.1" (c.services.caddy.virtualHosts.":8082".extraConfig or "");
+    expected = true;
+  };
+  testMysqlDumpInBackup = {
+    expr = builtins.elem "/var/backup/mysql" c.services.restic.backups.homelab.paths;
+    expected = true;
+  };
+  testBookstackUitIsUit = { expr = (uit "bookstack").services.bookstack.enable; expected = false; };
+  # Job-containers krijgen nooit de podman-socket of privileged-modus (anders root op de host).
+  testRunnerGeenSocketInJobs = {
+    expr = c.services.gitea-actions-runner.instances.homelab.settings.container;
+    expected = { docker_host = "-"; privileged = false; valid_volumes = [ ]; };
+  };
+  testVaultwardenEchtIp = {
+    expr = c.services.vaultwarden.config.IP_HEADER == "X-Real-IP"
+      && lib.hasInfix "request_header X-Real-IP {client_ip}" (vhost c "http://kluis.test.nl");
+    expected = true;
+  };
+  testTheloungeGeenPrefetch = { expr = c.services.thelounge.extraConfig.prefetch; expected = false; };
 }

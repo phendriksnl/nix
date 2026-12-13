@@ -103,6 +103,7 @@ in
             authorization_policy = naam;
             redirect_uris = map (p: "https://${d.sub}.${cfg.domein}${p}") d.oidc.redirectPaden;
             scopes = [ "openid" "profile" "email" "groups" ];
+            token_endpoint_auth_method = d.oidc.authMethode;
           }) oidcDiensten;
         };
       };

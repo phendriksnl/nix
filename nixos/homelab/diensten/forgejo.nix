@@ -111,6 +111,8 @@ in
             "ubuntu-latest:docker://node:22-bookworm"
             "nixos:docker://nixos/nix:latest"
           ];
+          # Nooit de podman-socket of privileged-modus in een job (dat is root op de host).
+          settings.container = { docker_host = "-"; privileged = false; valid_volumes = [ ]; };
         };
       };
       virtualisation.podman = { enable = true; dockerCompat = true; dockerSocket.enable = true; };

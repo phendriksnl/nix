@@ -17,6 +17,8 @@ in
         auth = "forward";
         forwardPaden = [ "/admin*" ];
         groep = "homelab_admins";
+        # Echt client-IP (via de vertrouwde gateway) voor Vaultwardens inlog-rate-limit.
+        caddyExtra = "request_header X-Real-IP {client_ip}";
         paden = [ "/var/lib/vaultwarden" ];
         tegel = { titel = "Kluis"; icoon = "si:vaultwarden"; };
       };
@@ -37,7 +39,7 @@ in
           SIGNUPS_ALLOWED = false;
           INVITATIONS_ALLOWED = true;
           SHOW_PASSWORD_HINT = false;
-          IP_HEADER = "X-Forwarded-For";
+          IP_HEADER = "X-Real-IP"; # gezet door Caddy, niet door de client
         };
       };
     })

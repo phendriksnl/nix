@@ -21,7 +21,8 @@ in
         enable = true;
         public = false;
         port = d.poort;
-        extraConfig = { host = "127.0.0.1"; reverseProxy = true; prefetch = true; };
+        # prefetch uit: anders haalt de server links uit de chat op (SSRF naar LAN/VM).
+        extraConfig = { host = "127.0.0.1"; reverseProxy = true; prefetch = false; };
       };
     })
   ];

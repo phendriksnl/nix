@@ -115,4 +115,12 @@ lib.runTests {
     expr = (a { homelab.auth.beleid = "one_factor"; }).identity_providers.oidc.authorization_policies.git.rules;
     expected = [{ policy = "one_factor"; subject = "group:git_mensen"; }];
   };
+  testOidcAuthMethodeStandaardBasic = {
+    expr = (client { } "git").token_endpoint_auth_method;
+    expected = "client_secret_basic";
+  };
+  testOidcAuthMethodeInstelbaar = {
+    expr = (client { homelab.diensten.git.oidc.authMethode = "client_secret_post"; } "git").token_endpoint_auth_method;
+    expected = "client_secret_post";
+  };
 }
