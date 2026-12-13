@@ -52,4 +52,9 @@ lib.runTests {
     }).homelab.actief;
     expected = [ "a" ];
   };
+  testForwardPadenZonderForwardFaalt = {
+    expr = builtins.any (m: lib.hasInfix "forwardPaden" m)
+      (mislukt (twee { sub = "a"; poort = 1001; auth = "geen"; forwardPaden = [ "/admin*" ]; } { sub = "b"; poort = 1002; }));
+    expected = true;
+  };
 }

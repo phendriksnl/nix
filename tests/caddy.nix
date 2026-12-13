@@ -83,4 +83,10 @@ lib.runTests {
       lib.hasInfix "@login path /admin*" t && lib.hasInfix "forward_auth @login" t;
     expected = true;
   };
+  # Client mag zich nooit als iemand anders voordoen: identiteitsheaders altijd eerst weg.
+  testIdentiteitsheadersGestript = {
+    expr = lib.hasInfix "request_header -Remote-User" (vhost { homelab.diensten.notities.forwardPaden = [ "/admin*" ]; } "http://notities.test.nl").extraConfig
+      && lib.hasInfix "request_header -Remote-User" (vhost { } "http://git.test.nl").extraConfig;
+    expected = true;
+  };
 }

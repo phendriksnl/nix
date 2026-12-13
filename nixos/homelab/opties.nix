@@ -114,6 +114,9 @@ in
     assertions =
       map (p: { assertion = false; message = "homelab: diensten ${p.a.naam} en ${p.b.naam} gebruiken allebei subdomein '${p.a.sub}'."; }) (botsingen "sub")
       ++ map (p: { assertion = false; message = "homelab: diensten ${p.a.naam} en ${p.b.naam} gebruiken allebei poort ${toString p.a.poort}."; })
-        (builtins.filter (p: p.a.upstream == p.b.upstream) (botsingen "poort"));
+        (builtins.filter (p: p.a.upstream == p.b.upstream) (botsingen "poort"))
+      # Fail closed: beschermde paden zonder forward-auth zouden stil open staan.
+      ++ map (d: { assertion = d.forwardPaden == [ ] || d.auth == "forward";
+                   message = "homelab: dienst ${d.naam} heeft forwardPaden maar auth = ${d.auth}; zet auth = \"forward\"."; }) lijst;
   };
 }

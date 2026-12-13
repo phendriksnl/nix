@@ -29,7 +29,13 @@ in
         }
       '';
       virtualHosts = lib.mapAttrs' (_: d: lib.nameValuePair (naam d) {
-        extraConfig = d.caddyExtra
+        # Identiteitsheaders van de client altijd weg; alleen forward_auth zet ze (na inloggen) opnieuw.
+        extraConfig = ''
+          request_header -Remote-User
+          request_header -Remote-Groups
+          request_header -Remote-Email
+          request_header -Remote-Name
+        '' + d.caddyExtra
           + lib.optionalString (d.auth == "forward") (
             if d.forwardPaden == [ ] then forwardAuth ""
             else "@login path ${lib.concatStringsSep " " d.forwardPaden}\n" + forwardAuth "@login ")
