@@ -34,20 +34,25 @@ niet terug: `ssh root@10.10.20.150 systemctl restart lldap lldap-inrichten authe
 ## 3. Eerste inlog
 
 - LLDAP-admin-wachtwoord: `nix run nixpkgs#sops -- -d --extract '["lldap"]["admin"]' geheimen/homelab.yaml`
-- `lldap-inrichten` maakt de groepen `homelab_admins`, `homelab_users` en de bind-gebruiker `authelia` aan.
-- Maak in LLDAP (ldap.lab.barfu.nl, of via `ssh -L 17170:127.0.0.1:17170`) de gebruiker `patrick`
-  in beide groepen.
+  (wijzigen: `sops set geheimen/homelab.yaml '["lldap"]["admin"]' '"nieuw"'` + uitrollen; in de UI wijzigen
+  wordt bij de volgende herstart teruggezet).
+- `lldap-inrichten` maakt de groepen `homelab_admins`, `homelab_users` en de bind-gebruiker `authelia` aan,
+  en zet `admin` in beide groepen: zo kom je de eerste keer via Authelia (2FA) bij https://lldap.lab.barfu.nl.
+- Maak daar de gebruiker `patrick` in beide groepen (of via `ssh -L 17170:127.0.0.1:17170` zonder Authelia).
 - Wachtwoord vergeten/resetten gaat via de LLDAP-UI (Authelia's reset staat uit: de bind-gebruiker is alleen-lezen).
 - 2FA registreren in Authelia: de bevestigingscode staat (zolang mail uit staat) in
   `/var/lib/authelia-main/meldingen.txt` op de VM.
 
 ## 4. Bereikbaar maken (gateway)
 
-- DNS: `*.lab.barfu.nl` → de publieke gateway.
+- DNS: `*.lab.barfu.nl` → de publieke gateway (de bestaande wildcard dekt dit al).
 - Gateway-Caddy: per subdomein uit `nix eval .#nixosConfigurations.homelab.config.homelab.export.subdomeinen`
   een pass-through-site naar `10.10.20.150:80` (geen extra login op de gateway; Authelia beslist).
 - Rookproef: zet `homelab.diensten.whoami.enable = true;` → `https://whoami.lab.barfu.nl` vraagt
   Authelia-login en toont daarna je gebruikersnaam en groepen.
+
+- Verzamelsite (Glance): https://lab.barfu.nl = https://dashboard.lab.barfu.nl = https://start.lab.barfu.nl;
+  diensten komen er vanzelf op, eigen links en GitHub-projecten via `homelab.overzicht.{links,projecten}`.
 
 ## Later wijzigen
 
