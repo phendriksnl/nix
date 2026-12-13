@@ -92,4 +92,10 @@ lib.runTests {
       && lib.hasInfix "request_header -Remote_User" (vhost { } "http://git.test.nl").extraConfig;
     expected = true;
   };
+  # Caddy sorteert forward_auth vóór handle; login + proxy moeten dus zelf in een (catch-all) handle staan,
+  # zodat handle-paden uit caddyExtra (bv. .well-known) zonder login werken.
+  testLoginInCatchAllHandle = {
+    expr = builtins.match ".*handle \\{[^}]*forward_auth.*reverse_proxy.*" (vhost { } "http://notities.test.nl").extraConfig != null;
+    expected = true;
+  };
 }

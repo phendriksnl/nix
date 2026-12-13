@@ -40,11 +40,15 @@ in
           request_header -Remote_Email
           request_header -Remote_Name
         '' + lib.optionalString (d.caddyExtra != "") (lib.removeSuffix "\n" d.caddyExtra + "\n")
+          # Login + proxy in een catch-all handle: Caddy sorteert forward_auth anders vóór de handle-paden
+          # uit caddyExtra (bv. .well-known), die dan ook achter de login zouden vallen.
+          + "handle {\n"
           + lib.optionalString (d.auth == "forward") (
             if d.forwardPaden == [ ] then forwardAuth ""
             else "@login path ${lib.concatStringsSep " " d.forwardPaden}\n" + forwardAuth "@login ")
           + ''
           reverse_proxy ${d.upstream}:${toString d.poort}
+          }
         '';
       }) cfg.actief;
     };
