@@ -12,6 +12,7 @@ authelia:
         miniflux: ENC[AES256_GCM,data:ei+yBzudhJXPlVA90WQzT9buX5JNZD3hfoENs5zgOD+ubb1kDE8XJg35Ig==,iv:3SEBwvYh2HkVcNBKtVrhCsQp2IzZOMM33scz+ktS9IE=,tag:/uHGWmjREIQdxNjg0/Wcag==,type:str]
         paperless: ENC[AES256_GCM,data:Vv+L22gbBk3E1N+mj6qACYbED/IXBKIqErCr3whfvBGyNiruyReZBshEfg==,iv:xw2jpCGAZ2VVkd5sc/Qo1cJbFTrccrNgd5Ml00iP/SI=,tag:Nea246DsVRV5Pdk+MK5TEQ==,type:str]
         bookstack: ENC[AES256_GCM,data:ij/qyDDxjatRVrkKmchMdTPTe3wQx6Gz3GtVE745CpIgMxng0KSgcftfzQ==,iv:cCXbo/Ugh5HhQ/CcCSc+p+UMYjIFEskdT/XUv+Bi+F0=,tag:SO7aurrG46YEkAwyC8odcg==,type:str]
+        open-webui: ENC[AES256_GCM,data:VwMtsovpkex1SWRV/+oh3MsHBeEzmN5ifMzRXRIJ7ffC6lQi1B7WM/WzDA==,iv:rYcqfata2wkTZmjF54yJfNPIf5PZVXF2CAQbNnI/LZQ=,tag:n5pydZEDeQhiRPHMzoY7XA==,type:str]
 restic:
     wachtwoord: ENC[AES256_GCM,data:Okex+WbbnCUooCuhyxRxFZGR4QSNyDKNK3zHXryjU0GeHx/Zc44rD2iFx38pED91tlANcRxPjOUfr7fWWcHcjw==,iv:3Lg2I9mknxbUBNQWe+s0iw3AxRXwaCkfMqjyRgZPEcw=,tag:xKTuYRYIQNxuloJqWMokQA==,type:str]
 readeck:
@@ -22,6 +23,13 @@ bookstack:
     app-key: ENC[AES256_GCM,data:TmfKMCDuV6ef2P/Nxbvh9JO0XaK526VPdidJu1QicHoaVn0MyiJJ3lTDkOZ/2oLss+zU,iv:fF6Ld1EF+CO1Pj0kBXKyqLIjytrl73wF6KAINoS23/k=,tag:or9pwY/T2wANbXIMCfBRQA==,type:str]
 tuwunel:
     registratie: ENC[AES256_GCM,data:9uQlVOHg2q5irYLDeRa7/rt+jDV9L4navN0HG/G/0hE=,iv:yJVDX72Ifc5fKzQwu9YC7OYtzmNM2LIn7XIp+WaUMac=,tag:T3YJfIoH7nKsvQpAK6ayCA==,type:str]
+litellm:
+    master: ENC[AES256_GCM,data:LjhW+i1MFmqonf4vvuXlLc/69pz4SFLBJdVkuDzP3WY4G4i6qTXX7tpGkQ==,iv:aMnx9fdIdUmu+xBLN6+AT7ED6eSE1J3KCkU3x1FNOFk=,tag:vLkO9swCvFlwJDKSypiChA==,type:str]
+    openrouter: ENC[AES256_GCM,data:ascwxR/40CG+Ks2E,iv:dr4/0DzdZ+ZlUrrSnnb+VuYwiPCFX/MFWHOCMI6D8x0=,tag:d0bapN3JaeXRkcaS9IzW1Q==,type:str]
+open-webui:
+    sleutel: ENC[AES256_GCM,data:TeyygshR0FiKgQ1qajA3Ee1MK9NKEu+UwY/lJcmB52WbsmO1wCtnQz6P1A==,iv:fUUiH16XyqoxKDGlKR9jnrjockjoEiY+QeOtMtCAJcA=,tag:mApjja7f5szgoAuXTbZuCQ==,type:str]
+mediamtx:
+    publiceer: ENC[AES256_GCM,data:J2ZTZBVXanUOE5SYxiI86PvfTli9PQUWf5uBS7xuA9NUWqPaL1W9GVW41g==,iv:rm6wbWSnr7bDmrTR6VimoAaCp4BzujSt75hh/xVyl7I=,tag:ziHPY1GKpOqPCk8yEhp/FA==,type:str]
 sops:
     age:
         - enc: |
@@ -43,7 +51,7 @@ sops:
             arDZG/QzhqqTkj5IBBfZZsQTUqOa+NAQeNTeYSGLTlMfUFB3Qj2hVg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age12twrcyzhqef7lkg0zk0gzc3330twyjd7geym4rya59k66nnt6fcq52rgan
-    lastmodified: "2026-12-13T20:35:49Z"
-    mac: ENC[AES256_GCM,data:uYqOV4EOUBhkEvSdrsgSW2NpaFkDyzS7Awg47MahGbmiOudZVqpeY120jv+jxywQgEz4XJdlhADKK0baYT9R3TBfC66ecQeOLcPkpfD4ZVZImyaQCk6xk2eT8RwUUCtiEittEuS7+kr1CBD0Xl+jLneCDSkIsc8wftqXxTA+hUE=,iv:dWOOvMQcYAfodWR0fHnV1aT3UrI+ivE0tVGLZoegWio=,tag:TXzVqMeFCyEYoPpsL8lgzg==,type:str]
+    lastmodified: "2026-12-13T20:42:34Z"
+    mac: ENC[AES256_GCM,data:atrmlAUkn9NLUra9/N0CEw1LDYuTMUuyVV0+w/OBgypr64sqg9P/M+6NnDnSWULY2GN1xnfJxCx0KWS36QuU8f5UQJ99ibYk+R96ZsgJyZHDOAB3hXbi7KPRc1kumSuTCK4NXPQ736p+Epnf36/RNSLn4a+0Z5Uw9fymx6ZlGZo=,iv:hZdPd/0bFSHbw717phADaGOIWa6Iz6k4NylLn8hJFwQ=,tag:VbM89Fb6xYhR8sMRNicKLA==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3

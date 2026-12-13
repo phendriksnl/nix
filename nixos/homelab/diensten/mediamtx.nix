@@ -1,10 +1,11 @@
-# MediaMTX (stream.<domein>): kijken via HLS achter de login. Publiceren (RTSP 8554, RTMP 1935) en
-# WebRTC (8889 + UDP 8189) alleen op het LAN; alles van buiten 10.0.0.0/8 en localhost wordt geweigerd.
+# MediaMTX (stream.<domein>): kijken via HLS achter de login. RTSP 8554, RTMP 1935 en WebRTC (8889 + UDP 8189)
+# alleen op het LAN. Publiceren alleen als gebruiker "publiceer" met wachtwoord uit sops (mediamtx/publiceer),
+# bv. rtmp://<vm>:1935/naam?user=publiceer&pass=…; anoniem kijken alleen vanaf 10.0.0.0/8 en localhost.
 { config, lib, ... }:
 let
   cfg = config.homelab;
   d = cfg.diensten.mediamtx;
-  alles = map (action: { inherit action; }) [ "publish" "read" "playback" ];
+  acties = map (action: { inherit action; });
 in
 {
   config = lib.mkMerge [
@@ -19,6 +20,12 @@ in
       };
     }
     (lib.mkIf (cfg.enable && d.enable) {
+      sops.secrets."mediamtx/publiceer" = { };
+      sops.templates."mediamtx.env" = {
+        content = "MTX_AUTHINTERNALUSERS_0_PASS=${config.sops.placeholder."mediamtx/publiceer"}\n";
+        restartUnits = [ "mediamtx.service" ];
+      };
+      systemd.services.mediamtx.serviceConfig.EnvironmentFile = [ config.sops.templates."mediamtx.env".path ];
       services.mediamtx = {
         enable = true;
         settings = {
@@ -33,7 +40,11 @@ in
           webrtcLocalUDPAddress = ":8189";
           srt = false;
           authMethod = "internal";
-          authInternalUsers = [{ user = "any"; pass = ""; ips = [ "10.0.0.0/8" "127.0.0.1/32" ]; permissions = alles; }];
+          authInternalUsers = [
+            # Wachtwoord via MTX_AUTHINTERNALUSERS_0_PASS (EnvironmentFile), niet in de store.
+            { user = "publiceer"; pass = ""; ips = [ ]; permissions = acties [ "publish" "read" "playback" ]; }
+            { user = "any"; pass = ""; ips = [ "10.0.0.0/8" "127.0.0.1/32" ]; permissions = acties [ "read" "playback" ]; }
+          ];
           paths.all_others = { };
         };
       };

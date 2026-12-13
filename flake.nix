@@ -21,7 +21,7 @@
       forSystemen = f: lib.genAttrs systemen f;
 
       # Unfree alleen per pakket, expliciet.
-      unfreeToegestaan = [ "claude-code" ];
+      unfreeToegestaan = [ "claude-code" "open-webui" ];
       config.allowUnfreePredicate = p: builtins.elem (lib.getName p) unfreeToegestaan;
 
       pkgsVoor = system: import nixpkgs { inherit system config; };

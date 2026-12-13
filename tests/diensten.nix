@@ -117,4 +117,27 @@ lib.runTests {
   testMediamtxHlsLokaal = { expr = c.services.mediamtx.settings.hlsAddress; expected = "127.0.0.1:8888"; };
   testMediamtxApiUit = { expr = c.services.mediamtx.settings.api; expected = false; };
   testMediamtxUitIsUit = { expr = (uit "mediamtx").services.mediamtx.enable; expected = false; };
+  testOpenWebuiPraatMetLitellm = { expr = c.services.open-webui.environment.OPENAI_API_BASE_URL; expected = "http://127.0.0.1:4000/v1"; };
+  testOpenWebuiOidcRedirect = {
+    expr = (client c "open-webui").redirect_uris;
+    expected = [ "https://ai.test.nl/oauth/oidc/callback" ];
+  };
+  testOpenWebuiGeenLoginFormulier = { expr = c.services.open-webui.environment.ENABLE_LOGIN_FORM; expected = "False"; };
+  testLitellmUiAchterLogin = {
+    expr = let t = vhost c "http://llm.test.nl"; in lib.hasInfix "@login path /ui*" t && lib.hasInfix "forward_auth @login" t;
+    expected = true;
+  };
+  testLitellmLokaal = { expr = c.services.litellm.host; expected = "127.0.0.1"; };
+  testLitellmUitIsUit = { expr = (uit "litellm").services.litellm.enable; expected = false; };
+  testOpenWebuiUitIsUit = { expr = (uit "open-webui").services.open-webui.enable; expected = false; };
+  # Publiceren alleen met wachtwoord; anoniem (LAN) mag alleen kijken.
+  testMediamtxPubliecerenMetWachtwoord = {
+    expr = map (u: u.user) (builtins.filter (u: builtins.elem { action = "publish"; } u.permissions)
+      c.services.mediamtx.settings.authInternalUsers);
+    expected = [ "publiceer" ];
+  };
+  testMediamtxWachtwoordUitSops = {
+    expr = builtins.length c.systemd.services.mediamtx.serviceConfig.EnvironmentFile;
+    expected = 1;
+  };
 }
