@@ -37,8 +37,9 @@ niet terug: `ssh root@10.10.20.150 systemctl restart lldap lldap-inrichten authe
   (wijzigen: `sops set geheimen/homelab.yaml '["lldap"]["admin"]' '"nieuw"'` + uitrollen; in de UI wijzigen
   wordt bij de volgende herstart teruggezet).
 - `lldap-inrichten` maakt de groepen `homelab_admins`, `homelab_users` en de bind-gebruiker `authelia` aan,
-  en zet `admin` in beide groepen: zo kom je de eerste keer via Authelia (2FA) bij https://lldap.lab.barfu.nl.
-- Maak daar de gebruiker `patrick` in beide groepen (of via `ssh -L 17170:127.0.0.1:17170` zonder Authelia).
+  en houdt `admin` er buiten: admin kan niet via internet inloggen.
+- Maak via `ssh -L 17170:127.0.0.1:17170 root@10.10.20.150` → http://localhost:17170 (als admin) de gebruiker
+  `patrick` in beide groepen; daarna beheer je als patrick via https://lldap.lab.barfu.nl.
 - Wachtwoord vergeten/resetten gaat via de LLDAP-UI (Authelia's reset staat uit: de bind-gebruiker is alleen-lezen).
 - Inlogniveau: `homelab.auth.beleid` (VM: alleen wachtwoord). Bij two_factor: de bevestigingscode voor 2FA staat (zolang mail uit staat) in
   `/var/lib/authelia-main/meldingen.txt` op de VM.
