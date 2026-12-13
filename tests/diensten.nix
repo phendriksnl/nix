@@ -28,8 +28,39 @@ lib.runTests {
     expr = builtins.elem 2222 c.networking.firewall.allowedTCPPorts;
     expected = true;
   };
+  # Workflows in een container, nooit direct op de host (toegang tot lokale diensten).
+  testForgejoRunnerGeenHost = {
+    expr = builtins.any (lib.hasSuffix ":host") c.services.gitea-actions-runner.instances.homelab.labels;
+    expected = false;
+  };
+  testForgejoGeenAutoKoppeling = { expr = c.services.forgejo.settings.oauth2_client.ACCOUNT_LINKING; expected = "login"; };
   testForgejoRunner = {
     expr = c.services.gitea-actions-runner.instances.homelab.url;
-    expected = "http://127.0.0.1:3000";
+    expected = "https://git.test.nl";
   };
+  testMinifluxOidcRedirect = {
+    expr = (client c "miniflux").redirect_uris;
+    expected = [ "https://rss.test.nl/oauth2/oidc/callback" ];
+  };
+  testMinifluxGeenLokaleLogin = {
+    expr = c.services.miniflux.config.DISABLE_LOCAL_AUTH;
+    expected = 1;
+  };
+  testMinifluxUitIsUit = { expr = (uit "miniflux").services.miniflux.enable; expected = false; };
+  testReadeckPoort = { expr = c.services.readeck.settings.server.port; expected = 8084; };
+  testReadeckUitIsUit = { expr = (uit "readeck").services.readeck.enable; expected = false; };
+  testVaultwardenRegistratieDicht = { expr = c.services.vaultwarden.config.SIGNUPS_ALLOWED; expected = false; };
+  testVaultwardenAdminAchterLogin = {
+    expr = let t = vhost c "http://kluis.test.nl"; in
+      lib.hasInfix "@login path /admin*" t && lib.hasInfix "forward_auth @login" t;
+    expected = true;
+  };
+  testVaultwardenUitIsUit = { expr = (uit "vaultwarden").services.vaultwarden.enable; expected = false; };
+  testCalibreHeaderLogin = {
+    expr = c.services.calibre-web.options.reverseProxyAuth;
+    expected = { enable = true; header = "Remote-User"; };
+  };
+  testCalibreUitIsUit = { expr = (uit "calibre-web").services.calibre-web.enable; expected = false; };
+  testTheloungePrive = { expr = c.services.thelounge.public; expected = false; };
+  testTheloungeUitIsUit = { expr = (uit "thelounge").services.thelounge.enable; expected = false; };
 }

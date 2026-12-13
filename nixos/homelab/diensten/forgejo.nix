@@ -1,5 +1,6 @@
 # Forgejo (git.<domein>): login alleen via Authelia-OIDC (gebruiker wordt bij eerste login aangemaakt,
-# homelab_admins = Forgejo-beheerder). SSH op LAN-poort 2222. Actions-runner op de host (label nixos:host).
+# homelab_admins = Forgejo-beheerder). SSH op LAN-poort 2222. Actions-runner met podman-containers
+# (labels ubuntu-latest, nixos).
 { config, lib, pkgs, ... }:
 let
   cfg = config.homelab;
@@ -53,7 +54,7 @@ in
           oauth2_client = {
             ENABLE_AUTO_REGISTRATION = true;
             USERNAME = "preferred_username";
-            ACCOUNT_LINKING = "auto";
+            ACCOUNT_LINKING = "login"; # koppelen aan bestaand account alleen met dat wachtwoord
           };
           openid.ENABLE_OPENID_SIGNIN = false;
           session.COOKIE_SECURE = true;
@@ -103,11 +104,16 @@ in
         instances.homelab = {
           enable = true;
           name = config.networking.hostName;
-          url = "http://127.0.0.1:${toString d.poort}";
+          url = "https://${host}"; # ook vanuit de job-containers bereikbaar
           tokenFile = "${fj.stateDir}/runner-token";
-          labels = [ "nixos:host" ];
+          # Workflows in podman-containers: geen toegang tot de host of diensten op 127.0.0.1.
+          labels = [
+            "ubuntu-latest:docker://node:22-bookworm"
+            "nixos:docker://nixos/nix:latest"
+          ];
         };
       };
+      virtualisation.podman = { enable = true; dockerCompat = true; dockerSocket.enable = true; };
       systemd.services.gitea-runner-homelab = {
         after = [ "forgejo-runner-token.service" ];
         requires = [ "forgejo-runner-token.service" ];
