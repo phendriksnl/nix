@@ -39,22 +39,25 @@ in
       networking.firewall.interfaces.incusbr0.allowedTCPPorts = [ 2049 ];
       systemd.tmpfiles.rules = [ "d /var/lib/haos-backup 0750 nobody nogroup -" ];
 
-      # HA achter Caddy: X-Forwarded-For alleen van de bridge-host (10.200.0.1) vertrouwen. Eenmalig: staat er al
-      # een http:-blok (zelf aangepast), dan blijft de config onaangeroerd.
+      # HA achter Caddy: X-Forwarded-For alleen van de bridge-host (10.200.0.1) vertrouwen. HA 2026.12+ bewaart de
+      # http-instellingen in .storage/http (YAML wordt eenmalig gemigreerd en daarna genegeerd); staat het er al, dan niets.
       systemd.services.haos-proxy = {
         description = "Home Assistant: Caddy als vertrouwde proxy instellen";
         after = [ "haos-inrichten.service" ];
         requires = [ "haos-inrichten.service" ];
         wantedBy = [ "multi-user.target" ];
-        path = [ config.virtualisation.incus.package pkgs.coreutils ];
+        path = [ config.virtualisation.incus.package pkgs.coreutils pkgs.jq ];
         serviceConfig = { Type = "oneshot"; RemainAfterExit = true; TimeoutStartSec = "45min"; };
         script = ''
-          conf=/mnt/data/supervisor/homeassistant/configuration.yaml
-          # Eerste boot: HA Core maakt de config pas na het downloaden aan.
-          for _ in $(seq 1 160); do incus exec haos -- test -s "$conf" && break; sleep 15; done
-          incus exec haos -- grep -q "^http:" "$conf" && exit 0
-          incus exec haos -- sh -c "printf '\\nhttp:\\n  use_x_forwarded_for: true\\n  trusted_proxies:\\n    - 10.200.0.1\\n' >> $conf"
-          incus exec haos -- ha core restart
+          bestand=/mnt/data/supervisor/homeassistant/.storage/http
+          # Eerste boot: HA Core maakt het bestand pas na het downloaden aan.
+          for _ in $(seq 1 160); do incus exec haos -- test -s "$bestand" && break; sleep 15; done
+          incus exec haos -- cat "$bestand" | jq -e 'select(.data.stable.use_x_forwarded_for == true)' >/dev/null && exit 0
+          incus exec haos -- ha core stop
+          nieuw=$(incus exec haos -- cat "$bestand" \
+            | jq '.data.stable.use_x_forwarded_for = true | .data.stable.trusted_proxies = ["10.200.0.1"]')
+          printf '%s\n' "$nieuw" | incus exec haos -- sh -c "cat > $bestand"
+          incus exec haos -- ha core start
         '';
       };
 

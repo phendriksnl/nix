@@ -284,7 +284,8 @@ lib.runTests {
   # HA vertrouwt alleen de bridge-host als proxy; eenmalig toegevoegd, bestaande http-config blijft staan.
   testHaosProxy = {
     expr = let t = c.systemd.services.haos-proxy.script; in
-      lib.hasInfix "trusted_proxies:\\\\n    - 10.200.0.1" t && lib.hasInfix "grep -q \"^http:\"" t
+      lib.hasInfix ".data.stable.use_x_forwarded_for = true | .data.stable.trusted_proxies = [\"10.200.0.1\"]" t
+      && lib.hasInfix "select(.data.stable.use_x_forwarded_for == true)" t
       && builtins.elem "haos-inrichten.service" c.systemd.services.haos-proxy.after;
     expected = true;
   };
