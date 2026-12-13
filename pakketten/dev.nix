@@ -1,10 +1,11 @@
 # DE pakketlijst: gedeeld door devShells.<sys>.dev en homeModules.dev.
-# Verwacht pkgs met overlay `unstable` (zie flake.nix). Pakketten die op het systeem niet
-# bestaan worden weggefilterd, zodat de shell op aarch64 niet breekt.
-pkgs:
+# Aanroep: import ./pakketten/dev.nix { inherit pkgs unstable; }
+#   unstable = nixpkgs-unstable voor hetzelfde systeem, met claude-code als toegestane unfree.
+# Pakketten waarvan meta.platforms dit systeem uitsluit vallen weg.
+{ pkgs, unstable }:
 let
   lib = pkgs.lib;
-  u = pkgs.unstable;
+  u = unstable;
 
   # Snel bewegende tools: uit unstable.
   agents = [ u.claude-code u.opencode u.codex u.gemini-cli u.aider-chat u.pi-coding-agent ];

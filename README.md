@@ -41,8 +41,11 @@ nix run home-manager/release-26.05 -- switch -b hm-oud --flake github:phendriksn
   switch stopt. Zet daarna eigen regels die je mist in `home/`.
 - Overstap vanaf `nix profile`: haal eerst dubbele pakketten weg (`nix profile list`, dan
   `nix profile remove <naam>`), anders botsen ze met Home Manager.
-- Op een andere machine/gebruiker: maak een eigen `homeConfigurations.<naam>` met `homeModules.dev` en
-  zet `ik.naam`/`ik.email`.
+- Op een andere machine/gebruiker of vanuit een andere flake: gebruik `inputs.nix.homeModules.dev` en zet
+  `ik.naam`/`ik.email`. De module werkt met elke nixpkgs (unstable-agents en unfree claude-code regelt hij
+  zelf).
+- Paden uit de oude opzet blijven: `~/.local/bin`, `~/.cargo/bin`, en op niet-NixOS wordt het Nix-profiel
+  ook in niet-login-shells geladen.
 - gemini-cli geeft een waarschuwing (upstream vervangen door Antigravity CLI); staat er nog in tot er een
   opvolger in nixpkgs is.
 

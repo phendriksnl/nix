@@ -1,5 +1,6 @@
 # homeModules.dev: de dev-pakketlijst + shell/git/direnv-config, bruikbaar op elke Linux-machine.
-# Verwacht pkgs met overlay `unstable` (de flake zet die via nixpkgs.overlays).
+# De flake roept dit bestand aan met { unstable-voor } zodat de module met elke pkgs werkt.
+{ unstable-voor }:
 { config, lib, pkgs, ... }:
 {
   options.ik = {
@@ -8,7 +9,13 @@
   };
 
   config = {
-    home.packages = import ../pakketten/dev.nix pkgs;
+    home.packages = import ../pakketten/dev.nix {
+      inherit pkgs;
+      unstable = unstable-voor pkgs.stdenv.hostPlatform.system;
+    };
+
+    # Bestaande paden blijven werken na de overstap (ori staat in ~/.local/bin, rustup in ~/.cargo/bin).
+    home.sessionPath = [ "$HOME/.local/bin" "$HOME/.cargo/bin" ];
 
     programs.git = {
       enable = true;
@@ -26,6 +33,12 @@
 
     programs.bash = {
       enable = true;
+      # Op niet-NixOS (SteamOS, Debian) laadt dit Nix ook in niet-login-shells.
+      initExtra = ''
+        if [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ] && [ ! -e /etc/NIXOS ]; then
+          . "$HOME/.nix-profile/etc/profile.d/nix.sh"
+        fi
+      '';
       shellAliases = {
         ll = "eza -la --git --icons=auto";
         lt = "eza --tree --level=2";
