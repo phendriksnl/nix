@@ -72,8 +72,11 @@ in
       content = ''
         chain output {
           type filter hook output priority 0; policy accept;
-      '' + lib.concatMapStrings (d: ''
-          oifname "lo" tcp dport ${toString d.poort} meta skuid != ${toString config.users.users.caddy.uid} reject with tcp reset
+      '' + lib.concatMapStrings (d: let uid = toString config.users.users.caddy.uid; in
+        if d.upstream == "127.0.0.1" then ''
+          oifname "lo" tcp dport ${toString d.poort} meta skuid != ${uid} reject with tcp reset
+      '' else ''
+          ip daddr ${d.upstream} ct state new meta skuid != ${uid} reject
       '') alleenCaddy + ''
         }
       '';

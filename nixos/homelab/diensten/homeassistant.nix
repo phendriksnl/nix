@@ -23,11 +23,22 @@ in
         upstream = "10.200.0.10";
         poort = 8123;
         auth = "geen";
+        alleenCaddy = true; # alleen Caddy mag de VM bereiken (niet runner-jobs of andere processen)
+        paden = [ "/var/lib/haos-backup" ];
         tegel = { titel = "Home Assistant"; icoon = "si:homeassistant"; };
       };
     }
     (lib.mkIf (cfg.enable && d.enable) {
       assertions = [{ assertion = cfg.diensten.incus.enable; message = "homelab: ha (HAOS) heeft incus nodig."; }];
+      # Back-ups van HA naar de host (NFS, alleen voor de HAOS-VM); restic neemt de map mee.
+      # In HA: Instellingen → Systeem → Opslag → netwerkopslag (NFS 10.200.0.1:/var/lib/haos-backup, gebruik: back-up).
+      services.nfs.server = {
+        enable = true;
+        exports = "/var/lib/haos-backup ${d.upstream}(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65534)\n";
+      };
+      networking.firewall.interfaces.incusbr0.allowedTCPPorts = [ 2049 ];
+      systemd.tmpfiles.rules = [ "d /var/lib/haos-backup 0750 nobody nogroup -" ];
+
       systemd.services.haos-inrichten = {
         description = "Home Assistant OS-VM in Incus aanmaken (eenmalig)";
         after = [ "incus.service" "incus-preseed.service" ];

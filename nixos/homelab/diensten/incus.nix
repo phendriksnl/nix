@@ -30,7 +30,8 @@ in
             "core.https_address" = "127.0.0.1:${toString d.poort}";
             "oidc.issuer" = "https://auth.${cfg.domein}";
             "oidc.client.id" = "incus";
-            "oidc.scopes" = "openid email profile groups";
+            # Komma-gescheiden; offline_access voor refresh tokens (anders elk uur opnieuw inloggen).
+            "oidc.scopes" = "openid,email,profile,groups,offline_access";
             # Alleen JWT-access-tokens die voor Incus bedoeld zijn (Authelia: audience incus, RS256).
             "oidc.audience" = "incus";
           };
@@ -51,6 +52,17 @@ in
       };
       # Gasten krijgen van de host alleen DNS en DHCP (dnsmasq van Incus), niet de rest van de VM.
       networking.firewall.interfaces.incusbr0 = { allowedUDPPorts = [ 53 67 ]; allowedTCPPorts = [ 53 ]; };
+      # Geen nieuwe verbindingen de bridge in via forward (bv. Forgejo-runner-jobs in podman); Caddy gaat via output
+      # en lokale processen worden per gast in homelab-lo (alleenCaddy) tegengehouden.
+      networking.nftables.tables.homelab-incus = {
+        family = "inet";
+        content = ''
+          chain forward {
+            type filter hook forward priority 0; policy accept;
+            oifname "incusbr0" ct state new drop
+          }
+        '';
+      };
     })
   ];
 }

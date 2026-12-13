@@ -58,7 +58,9 @@ in
                     title = d.tegel.titel;
                     url = url d;
                     # alleenCaddy-diensten zijn lokaal alleen voor Caddy: dan via de publieke URL controleren.
-                    check-url = if d.alleenCaddy then url d else "http://${d.upstream}:${toString d.poort}";
+                    check-url = if d.alleenCaddy then url d
+                      else "${if d.upstreamTls then "https" else "http"}://${d.upstream}:${toString d.poort}";
+                    allow-insecure = d.upstreamTls; # eigen cert op loopback (Incus)
                     icon = d.tegel.icoon;
                   }) diensten;
                 }

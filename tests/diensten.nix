@@ -8,6 +8,8 @@ let
   c = basis { };
   uit = naam: basis { homelab.diensten.${naam}.enable = false; };
   vhost = m: naam: m.services.caddy.virtualHosts.${naam}.extraConfig;
+  monitorSites = m: (builtins.head (builtins.filter (w: w.type == "monitor")
+    (lib.concatMap (k: k.widgets) (builtins.head m.services.glance.settings.pages).columns))).sites;
   client = m: id: builtins.head (builtins.filter (x: x.client_id == id)
     m.services.authelia.instances.main.settings.identity_providers.oidc.clients);
 in
@@ -219,7 +221,7 @@ lib.runTests {
   testIncusBridgeNietVertrouwd = { expr = builtins.elem "incusbr0" c.networking.firewall.trustedInterfaces; expected = false; };
   testIncusBridgeAlleenDnsDhcp = {
     expr = with c.networking.firewall.interfaces.incusbr0; [ allowedUDPPorts allowedTCPPorts ];
-    expected = [ [ 53 67 ] [ 53 ] ];
+    expected = [ [ 53 67 ] [ 53 2049 ] ];
   };
   testIncusAudience = {
     expr = let k = client c "incus"; in [ c.virtualisation.incus.preseed.config."oidc.audience" k.audience k.access_token_signed_response_alg ];
@@ -242,4 +244,30 @@ lib.runTests {
   };
   testHaosNaIncus = { expr = builtins.elem "incus-preseed.service" c.systemd.services.haos-inrichten.after; expected = true; };
   testHaUitIsUit = { expr = (uit "ha").systemd.services ? haos-inrichten; expected = false; };
+  # Eindreview plan 4 #1: de HAOS-VM alleen voor Caddy (niet voor runner-jobs/lokale processen).
+  testBridgeGeenNieuweForward = {
+    expr = lib.hasInfix "oifname \"incusbr0\" ct state new drop" c.networking.nftables.tables.homelab-incus.content;
+    expected = true;
+  };
+  testHaAlleenCaddy = {
+    expr = lib.hasInfix "ip daddr 10.200.0.10 ct state new meta skuid != ${toString c.users.users.caddy.uid} reject" c.networking.nftables.tables.homelab-lo.content;
+    expected = true;
+  };
+  # #2: HA-back-ups naar een NFS-share op de host, die restic meeneemt.
+  testHaBackupShare = {
+    expr = lib.hasInfix "/var/lib/haos-backup 10.200.0.10(" c.services.nfs.server.exports
+      && builtins.elem "/var/lib/haos-backup" c.services.restic.backups.homelab.paths
+      && builtins.elem 2049 c.networking.firewall.interfaces.incusbr0.allowedTCPPorts;
+    expected = true;
+  };
+  # #7/#8: komma-gescheiden scopes en refresh tokens (anders elk uur opnieuw inloggen).
+  testIncusRefresh = {
+    expr = let k = client c "incus"; in [ c.virtualisation.incus.preseed.config."oidc.scopes" k.grant_types (builtins.elem "offline_access" k.scopes) ];
+    expected = [ "openid,email,profile,groups,offline_access" [ "authorization_code" "refresh_token" ] true ];
+  };
+  # #9: Glance controleert TLS-upstreams via https.
+  testGlanceTlsCheck = {
+    expr = let s = builtins.head (builtins.filter (x: x.title == "Incus") (monitorSites c)); in [ s.check-url s.allow-insecure ];
+    expected = [ "https://127.0.0.1:8443" true ];
+  };
 }

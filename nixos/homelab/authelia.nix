@@ -107,6 +107,8 @@ in
             # Publieke clients krijgen JWT-access-tokens met alleen hun eigen audience.
             audience = [ naam ];
             access_token_signed_response_alg = "RS256";
+            grant_types = [ "authorization_code" "refresh_token" ];
+            scopes = [ "openid" "profile" "email" "groups" "offline_access" ];
             public = true;
             token_endpoint_auth_method = "none";
             require_pkce = true;
