@@ -213,5 +213,18 @@ lib.runTests {
     expr = let t = vhost c "http://incus.test.nl"; in lib.hasInfix "reverse_proxy https://127.0.0.1:8443" t && lib.hasInfix "tls_insecure_skip_verify" t;
     expected = true;
   };
-  testIncusBridgeVertrouwd = { expr = builtins.elem "incusbr0" c.networking.firewall.trustedInterfaces; expected = true; };
+  # Bridge niet "trusted": gasten (HAOS) krijgen alleen DNS/DHCP van de host.
+  testIncusBridgeNietVertrouwd = { expr = builtins.elem "incusbr0" c.networking.firewall.trustedInterfaces; expected = false; };
+  testIncusBridgeAlleenDnsDhcp = {
+    expr = with c.networking.firewall.interfaces.incusbr0; [ allowedUDPPorts allowedTCPPorts ];
+    expected = [ [ 53 67 ] [ 53 ] ];
+  };
+  testIncusAudience = {
+    expr = let k = client c "incus"; in [ c.virtualisation.incus.preseed.config."oidc.audience" k.audience k.access_token_signed_response_alg ];
+    expected = [ "incus" [ "incus" ] "RS256" ];
+  };
+  testMediamtxAnoniemAlleenLan = {
+    expr = (builtins.elemAt c.services.mediamtx.settings.authInternalUsers 1).ips;
+    expected = [ "10.10.0.0/16" "127.0.0.1/32" ];
+  };
 }

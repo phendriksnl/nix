@@ -1,6 +1,6 @@
 # MediaMTX (stream.<domein>): kijken via HLS achter de login. RTSP 8554, RTMP 1935 en WebRTC (8889 + UDP 8189)
 # alleen op het LAN. Publiceren alleen als gebruiker "publiceer" met wachtwoord uit sops (mediamtx/publiceer),
-# bv. rtmp://<vm>:1935/naam?user=publiceer&pass=…; anoniem kijken alleen vanaf 10.0.0.0/8 en localhost.
+# bv. rtmp://<vm>:1935/naam?user=publiceer&pass=…; anoniem kijken alleen vanaf het LAN (10.10.0.0/16) en localhost.
 { config, lib, ... }:
 let
   cfg = config.homelab;
@@ -43,7 +43,7 @@ in
           authInternalUsers = [
             # Wachtwoord via MTX_AUTHINTERNALUSERS_0_PASS (EnvironmentFile), niet in de store.
             { user = "publiceer"; pass = ""; ips = [ ]; permissions = acties [ "publish" "read" "playback" ]; }
-            { user = "any"; pass = ""; ips = [ "10.0.0.0/8" "127.0.0.1/32" ]; permissions = acties [ "read" "playback" ]; }
+            { user = "any"; pass = ""; ips = [ "10.10.0.0/16" "127.0.0.1/32" ]; permissions = acties [ "read" "playback" ]; }
           ];
           paths.all_others = { };
         };

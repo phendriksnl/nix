@@ -104,6 +104,9 @@ in
             redirect_uris = map (p: "https://${d.sub}.${cfg.domein}${p}") d.oidc.redirectPaden;
             scopes = [ "openid" "profile" "email" "groups" ];
           } // (if d.oidc.publiek then {
+            # Publieke clients krijgen JWT-access-tokens met alleen hun eigen audience.
+            audience = [ naam ];
+            access_token_signed_response_alg = "RS256";
             public = true;
             token_endpoint_auth_method = "none";
             require_pkce = true;

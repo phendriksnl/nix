@@ -31,6 +31,8 @@ in
             "oidc.issuer" = "https://auth.${cfg.domein}";
             "oidc.client.id" = "incus";
             "oidc.scopes" = "openid email profile groups";
+            # Alleen JWT-access-tokens die voor Incus bedoeld zijn (Authelia: audience incus, RS256).
+            "oidc.audience" = "incus";
           };
           networks = [{
             name = "incusbr0";
@@ -47,7 +49,8 @@ in
           }];
         };
       };
-      networking.firewall.trustedInterfaces = [ "incusbr0" ];
+      # Gasten krijgen van de host alleen DNS en DHCP (dnsmasq van Incus), niet de rest van de VM.
+      networking.firewall.interfaces.incusbr0 = { allowedUDPPorts = [ 53 67 ]; allowedTCPPorts = [ 53 ]; };
     })
   ];
 }
