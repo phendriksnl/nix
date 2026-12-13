@@ -270,4 +270,15 @@ lib.runTests {
     expr = let s = builtins.head (builtins.filter (x: x.title == "Incus") (monitorSites c)); in [ s.check-url s.allow-insecure ];
     expected = [ "https://127.0.0.1:8443" true ];
   };
+  # Gasten kunnen geen ander IP/MAC claimen (NFS-export en alleenCaddy hangen aan 10.200.0.10).
+  testGastenIpFilter = {
+    expr = let eth0 = (builtins.head c.virtualisation.incus.preseed.profiles).devices.eth0; in
+      [ eth0."security.ipv4_filtering" eth0."security.mac_filtering" ];
+    expected = [ "true" "true" ];
+  };
+  testHaosIpFilterAltijd = {
+    expr = let t = c.systemd.services.haos-inrichten.script; in
+      lib.hasPrefix "incus info haos >/dev/null 2>&1 && incus config device set haos eth0 security.ipv4_filtering=true security.mac_filtering=true" t;
+    expected = true;
+  };
 }

@@ -44,7 +44,11 @@ in
           profiles = [{
             name = "default";
             devices = {
-              eth0 = { name = "eth0"; network = "incusbr0"; type = "nic"; };
+              # Gasten zitten vast aan hun eigen IP en MAC (de host vertrouwt 10.200.0.10 voor NFS/alleenCaddy).
+              eth0 = {
+                name = "eth0"; network = "incusbr0"; type = "nic";
+                "security.ipv4_filtering" = "true"; "security.mac_filtering" = "true";
+              };
               root = { path = "/"; pool = "default"; type = "disk"; };
             };
           }];

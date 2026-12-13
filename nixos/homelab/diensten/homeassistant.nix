@@ -48,6 +48,7 @@ in
         path = [ config.virtualisation.incus.package pkgs.xz pkgs.qemu-utils pkgs.coreutils ];
         serviceConfig = { Type = "oneshot"; RemainAfterExit = true; TimeoutStartSec = "30min"; };
         script = ''
+          incus info haos >/dev/null 2>&1 && incus config device set haos eth0 security.ipv4_filtering=true security.mac_filtering=true
           [ -e ${vlag} ] && exit 0
           # Half aangemaakt (vorige poging afgebroken)? Opnieuw beginnen.
           incus info haos >/dev/null 2>&1 && incus delete --force haos
