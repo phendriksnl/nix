@@ -281,4 +281,11 @@ lib.runTests {
       lib.hasPrefix "incus info haos >/dev/null 2>&1 && incus config device set haos eth0 security.ipv4_filtering=true security.mac_filtering=true" t;
     expected = true;
   };
+  # HA vertrouwt alleen de bridge-host als proxy; eenmalig toegevoegd, bestaande http-config blijft staan.
+  testHaosProxy = {
+    expr = let t = c.systemd.services.haos-proxy.script; in
+      lib.hasInfix "trusted_proxies:\\\\n    - 10.200.0.1" t && lib.hasInfix "grep -q \"^http:\"" t
+      && builtins.elem "haos-inrichten.service" c.systemd.services.haos-proxy.after;
+    expected = true;
+  };
 }

@@ -39,6 +39,25 @@ in
       networking.firewall.interfaces.incusbr0.allowedTCPPorts = [ 2049 ];
       systemd.tmpfiles.rules = [ "d /var/lib/haos-backup 0750 nobody nogroup -" ];
 
+      # HA achter Caddy: X-Forwarded-For alleen van de bridge-host (10.200.0.1) vertrouwen. Eenmalig: staat er al
+      # een http:-blok (zelf aangepast), dan blijft de config onaangeroerd.
+      systemd.services.haos-proxy = {
+        description = "Home Assistant: Caddy als vertrouwde proxy instellen";
+        after = [ "haos-inrichten.service" ];
+        requires = [ "haos-inrichten.service" ];
+        wantedBy = [ "multi-user.target" ];
+        path = [ config.virtualisation.incus.package pkgs.coreutils ];
+        serviceConfig = { Type = "oneshot"; RemainAfterExit = true; TimeoutStartSec = "45min"; };
+        script = ''
+          conf=/mnt/data/supervisor/homeassistant/configuration.yaml
+          # Eerste boot: HA Core maakt de config pas na het downloaden aan.
+          for _ in $(seq 1 160); do incus exec haos -- test -s "$conf" && break; sleep 15; done
+          incus exec haos -- grep -q "^http:" "$conf" && exit 0
+          incus exec haos -- sh -c "printf '\\nhttp:\\n  use_x_forwarded_for: true\\n  trusted_proxies:\\n    - 10.200.0.1\\n' >> $conf"
+          incus exec haos -- ha core restart
+        '';
+      };
+
       systemd.services.haos-inrichten = {
         description = "Home Assistant OS-VM in Incus aanmaken (eenmalig)";
         after = [ "incus.service" "incus-preseed.service" ];
