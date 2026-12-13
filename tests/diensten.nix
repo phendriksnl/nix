@@ -210,7 +210,9 @@ lib.runTests {
     expected = [{ policy = c.homelab.auth.beleid; subject = "group:homelab_admins"; }];
   };
   testUpstreamTls = {
-    expr = let t = vhost c "http://incus.test.nl"; in lib.hasInfix "reverse_proxy https://127.0.0.1:8443" t && lib.hasInfix "tls_insecure_skip_verify" t;
+    # Host doorgeven: Caddy zet hem bij TLS-upstreams anders op het upstream-adres (Incus bouwt er de callback-URL mee).
+    expr = let t = vhost c "http://incus.test.nl"; in lib.hasInfix "reverse_proxy https://127.0.0.1:8443" t && lib.hasInfix "tls_insecure_skip_verify" t
+      && lib.hasInfix "header_up Host {host}" t;
     expected = true;
   };
   # Bridge niet "trusted": gasten (HAOS) krijgen alleen DNS/DHCP van de host.

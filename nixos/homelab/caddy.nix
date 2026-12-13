@@ -54,6 +54,7 @@ in
           + ''
           ${if d.upstreamTls then ''
             reverse_proxy https://${d.upstream}:${toString d.poort} {
+                header_up Host {host}
                 transport http {
                   tls_insecure_skip_verify
                 }
