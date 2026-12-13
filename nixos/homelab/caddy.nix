@@ -52,7 +52,12 @@ in
             if d.forwardPaden == [ ] then forwardAuth ""
             else "@login path ${lib.concatStringsSep " " d.forwardPaden}\n" + forwardAuth "@login ")
           + ''
-          reverse_proxy ${d.upstream}:${toString d.poort}
+          ${if d.upstreamTls then ''
+            reverse_proxy https://${d.upstream}:${toString d.poort} {
+                transport http {
+                  tls_insecure_skip_verify
+                }
+              }'' else "reverse_proxy ${d.upstream}:${toString d.poort}"}
           }
         '';
       }) cfg.actief;

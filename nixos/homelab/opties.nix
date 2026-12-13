@@ -47,6 +47,16 @@ let
         default = [ ];
         description = "OIDC-callbackpaden, bv. /user/oauth2/authelia/callback.";
       };
+      oidc.publiek = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Publieke OIDC-client (PKCE, geen secret), bv. Incus.";
+      };
+      upstreamTls = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Upstream spreekt zelf TLS (eigen cert, bv. Incus); alleen voor loopback/bridge-adressen.";
+      };
       oidc.authMethode = mkOption {
         type = types.enum [ "client_secret_basic" "client_secret_post" ];
         default = "client_secret_basic";

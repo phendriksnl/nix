@@ -196,4 +196,22 @@ lib.runTests {
     expected = true;
   };
   testCaddySocketMapBestaat = { expr = c.systemd.services.caddy.serviceConfig.RuntimeDirectory; expected = "caddy"; };
+  testIncusAlleenLokaal = { expr = c.virtualisation.incus.preseed.config."core.https_address"; expected = "127.0.0.1:8443"; };
+  testIncusOidcRedirect = {
+    expr = (client c "incus").redirect_uris;
+    expected = [ "https://incus.test.nl/oidc/callback" ];
+  };
+  testIncusPubliekeClient = {
+    expr = let k = client c "incus"; in [ k.public k.token_endpoint_auth_method (k ? client_secret) ];
+    expected = [ true "none" false ];
+  };
+  testIncusAlleenAdmins = {
+    expr = c.services.authelia.instances.main.settings.identity_providers.oidc.authorization_policies.incus.rules;
+    expected = [{ policy = c.homelab.auth.beleid; subject = "group:homelab_admins"; }];
+  };
+  testUpstreamTls = {
+    expr = let t = vhost c "http://incus.test.nl"; in lib.hasInfix "reverse_proxy https://127.0.0.1:8443" t && lib.hasInfix "tls_insecure_skip_verify" t;
+    expected = true;
+  };
+  testIncusBridgeVertrouwd = { expr = builtins.elem "incusbr0" c.networking.firewall.trustedInterfaces; expected = true; };
 }

@@ -31,7 +31,8 @@ in
       "authelia/oidc-sleutel" = eigenaar;
       # Wachtwoord van de alleen-lezen bind-gebruiker 'authelia' (zie lldap.nix: lldap-inrichten).
       "authelia/ldap" = eigenaar // { key = "lldap/authelia"; };
-    } // lib.mapAttrs' (naam: _: lib.nameValuePair "authelia/oidc/${naam}" eigenaar) oidcDiensten;
+    } // lib.mapAttrs' (naam: _: lib.nameValuePair "authelia/oidc/${naam}" eigenaar)
+      (lib.filterAttrs (_: d: !d.oidc.publiek) oidcDiensten);
 
     services.authelia.instances.main = {
       enable = true;
@@ -99,12 +100,18 @@ in
           clients = lib.mapAttrsToList (naam: d: {
             client_id = naam;
             client_name = d.tegel.titel;
-            client_secret = ''{{ secret "${config.sops.secrets."authelia/oidc/${naam}".path}" }}'';
             authorization_policy = naam;
             redirect_uris = map (p: "https://${d.sub}.${cfg.domein}${p}") d.oidc.redirectPaden;
             scopes = [ "openid" "profile" "email" "groups" ];
+          } // (if d.oidc.publiek then {
+            public = true;
+            token_endpoint_auth_method = "none";
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+          } else {
+            client_secret = ''{{ secret "${config.sops.secrets."authelia/oidc/${naam}".path}" }}'';
             token_endpoint_auth_method = d.oidc.authMethode;
-          }) oidcDiensten;
+          })) oidcDiensten;
         };
       };
     };
