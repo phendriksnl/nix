@@ -72,6 +72,8 @@ Geheimen lezen: `nix run nixpkgs#sops -- -d --extract '["pad"]["naam"]' geheimen
 | LiteLLM (llm) | OpenRouter-sleutel: `printf '"sk-or-…"' \| nix run nixpkgs#sops -- set --value-stdin geheimen/homelab.yaml '["litellm"]["openrouter"]'` + uitrollen; API-sleutel voor clients = `sk-` + `litellm/master` |
 | MediaMTX (stream) | publiceren (LAN): `rtmp://10.10.20.150:1935/<naam>?user=publiceer&pass=<mediamtx/publiceer>`; kijken: https://stream.lab.barfu.nl/<naam> |
 | Attic (cache) | `ssh root@10.10.20.150 atticd-atticadm make-token --sub patrick --validity 1y --pull '*' --push '*' --create-cache '*'` → `attic login lab https://cache.lab.barfu.nl <token>` |
+| Incus (incus) | https://incus.lab.barfu.nl → "Login with SSO" (Authelia, alleen homelab_admins); CLI op de VM: `incus list` |
+| Home Assistant (ha) | eerste bezoek https://ha.lab.barfu.nl: onboarding. Daarna eenmalig in `configuration.yaml` (File editor- of Terminal-add-on): `http:` → `use_x_forwarded_for: true`, `trusted_proxies: [10.200.0.1]`, HA herstarten. Tot dan kan HA een 400 geven via het domein; onboarding kan ook via `ssh -L 8123:10.200.0.10:8123 root@10.10.20.150` → http://localhost:8123 |
 | Forgejo-runner | draait al (labels `ubuntu-latest`, `nixos`; jobs in podman-containers) |
 
 Nieuwe dienst aangezet → hostlijst in de gateway-site (`70-homelab.caddy`, privé-repo) bijwerken:
