@@ -59,20 +59,19 @@ in
     };
 
     # alleenCaddy: andere processen op de VM mogen deze poorten op loopback niet bereiken; alleen gebruiker caddy
-    # (vast, dus ook na herstart/reboot geldig). Eigen keten, zodat herladen van de firewall geen dubbele regels geeft.
-    networking.firewall.extraCommands = lib.mkIf (alleenCaddy != [ ]) (''
-      iptables -N homelab-lo 2>/dev/null || true
-      iptables -F homelab-lo
-      iptables -C OUTPUT -o lo -j homelab-lo 2>/dev/null || iptables -A OUTPUT -o lo -j homelab-lo
-    '' + lib.concatMapStrings (d: let p = toString d.poort; in ''
-      iptables -A homelab-lo -p tcp --dport ${p} -m owner --uid-owner caddy -j RETURN
-      iptables -A homelab-lo -p tcp --dport ${p} -j REJECT --reject-with tcp-reset
-    '') alleenCaddy);
-    networking.firewall.extraStopCommands = lib.mkIf (alleenCaddy != [ ]) ''
-      iptables -D OUTPUT -o lo -j homelab-lo 2>/dev/null || true
-      iptables -F homelab-lo 2>/dev/null || true
-      iptables -X homelab-lo 2>/dev/null || true
-    '';
+    # (vast uid, dus ook na herstart/reboot geldig). nftables (Incus eist dat), eigen tabel.
+    networking.nftables.enable = true;
+    networking.nftables.tables.homelab-lo = lib.mkIf (alleenCaddy != [ ]) {
+      family = "inet";
+      content = ''
+        chain output {
+          type filter hook output priority 0; policy accept;
+      '' + lib.concatMapStrings (d: ''
+          oifname "lo" tcp dport ${toString d.poort} meta skuid != ${toString config.users.users.caddy.uid} reject with tcp reset
+      '') alleenCaddy + ''
+        }
+      '';
+    };
 
     # Map voor de admin-socket (zie globalConfig); systemd maakt hem bij elke start.
     systemd.services.caddy.serviceConfig.RuntimeDirectory = "caddy";

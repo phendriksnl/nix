@@ -158,18 +158,16 @@ lib.runTests {
   testAtticUitIsUit = { expr = (uit "attic").services.atticd.enable; expected = false; };
   # Diensten zonder eigen login (code-server, opencode) en die Remote-User vertrouwen (Calibre-Web):
   # op loopback alleen bereikbaar voor Caddy (en de statuschecks), niet voor andere processen op de VM.
-  testAlleenCaddyRegels = {
-    expr = let t = c.networking.firewall.extraCommands; in
-      builtins.all (p: lib.hasInfix "--dport ${toString p} -m owner --uid-owner caddy -j RETURN" t
-        && lib.hasInfix "--dport ${toString p} -j REJECT" t) [ 4096 4444 8083 ];
+  testNftables = { expr = c.networking.nftables.enable; expected = true; };
+  testAlleenCaddyNft = {
+    expr = let t = c.networking.nftables.tables.homelab-lo.content; in
+      builtins.all (p: lib.hasInfix "tcp dport ${toString p} meta skuid != ${toString c.users.users.caddy.uid} reject with tcp reset" t) [ 4096 4444 8083 ];
     expected = true;
   };
   testAlleenCaddyNietVoorRest = {
-    expr = lib.hasInfix "--dport 3000 " c.networking.firewall.extraCommands;
+    expr = lib.hasInfix "dport 3000 " c.networking.nftables.tables.homelab-lo.content;
     expected = false;
   };
-  # Geen cgroup-match: die koppelt aan het cgroup-object en breekt bij herstart/reboot.
-  testAlleenCaddyGeenCgroup = { expr = lib.hasInfix "cgroup" c.networking.firewall.extraCommands; expected = false; };
   testGatusViaPubliekeUrlVoorAlleenCaddy = {
     expr = (builtins.head (builtins.filter (e: e.name == "IDE") c.services.gatus.settings.endpoints)).url;
     expected = "https://ide.test.nl";
