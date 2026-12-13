@@ -109,4 +109,12 @@ lib.runTests {
   };
   testTuwunelUitIsUit = { expr = (uit "tuwunel").services.matrix-tuwunel.enable; expected = false; };
   testElementUitGeenVhost = { expr = (uit "element").services.caddy.virtualHosts ? ":8981"; expected = false; };
+  testMediamtxLanPoorten = {
+    expr = builtins.all (p: builtins.elem p c.networking.firewall.allowedTCPPorts) [ 8554 1935 8889 ]
+      && builtins.elem 8189 c.networking.firewall.allowedUDPPorts;
+    expected = true;
+  };
+  testMediamtxHlsLokaal = { expr = c.services.mediamtx.settings.hlsAddress; expected = "127.0.0.1:8888"; };
+  testMediamtxApiUit = { expr = c.services.mediamtx.settings.api; expected = false; };
+  testMediamtxUitIsUit = { expr = (uit "mediamtx").services.mediamtx.enable; expected = false; };
 }
