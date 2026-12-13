@@ -13,7 +13,7 @@ gb=${4:-250}
 
 cd "$(dirname "$0")/.."
 ip=$(nix eval --raw .#nixosConfigurations.homelab.config.systemd.network.networks.10-lan.address --apply 'a: builtins.head (builtins.split "/" (builtins.head a))')
-iso=$(find "$(nix build --no-link --print-out-paths .#installer-iso)" -name '*.iso' | head -n1)
+iso=$(find "$(nix build --no-link --print-out-paths .#installer-iso)" -type f -name '*.iso' | head -n1)
 isonaam=$(basename "$iso")
 
 # shellcheck disable=SC2029 # vmid hoort client-side ingevuld te worden
