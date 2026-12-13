@@ -57,7 +57,8 @@ in
                   sites = lib.mapAttrsToList (_: d: {
                     title = d.tegel.titel;
                     url = url d;
-                    check-url = "http://${d.upstream}:${toString d.poort}";
+                    # alleenCaddy-diensten zijn lokaal alleen voor Caddy: dan via de publieke URL controleren.
+                    check-url = if d.alleenCaddy then url d else "http://${d.upstream}:${toString d.poort}";
                     icon = d.tegel.icoon;
                   }) diensten;
                 }
@@ -91,9 +92,9 @@ in
         endpoints = lib.mapAttrsToList (naam: d: {
           name = d.tegel.titel;
           group = "homelab";
-          url = "http://${d.upstream}:${toString d.poort}";
+          url = if d.alleenCaddy then url d else "http://${d.upstream}:${toString d.poort}";
           interval = "1m";
-          conditions = [ "[CONNECTED] == true" ];
+          conditions = if d.alleenCaddy then [ "[STATUS] < 500" ] else [ "[CONNECTED] == true" ];
         }) (lib.filterAttrs (n: _: n != "status") diensten);
       };
     };

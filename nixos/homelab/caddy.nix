@@ -54,16 +54,16 @@ in
       }) cfg.actief;
     };
 
-    # alleenCaddy: andere processen op de VM mogen deze poorten op loopback niet bereiken (match op systemd-cgroup,
-    # werkt ook met DynamicUser). Eigen keten, zodat herladen van de firewall geen dubbele regels geeft.
+    # alleenCaddy: andere processen op de VM mogen deze poorten op loopback niet bereiken; alleen gebruiker caddy
+    # (vast, dus ook na herstart/reboot geldig). Eigen keten, zodat herladen van de firewall geen dubbele regels geeft.
     networking.firewall.extraCommands = lib.mkIf (alleenCaddy != [ ]) (''
       iptables -N homelab-lo 2>/dev/null || true
       iptables -F homelab-lo
       iptables -C OUTPUT -o lo -j homelab-lo 2>/dev/null || iptables -A OUTPUT -o lo -j homelab-lo
-    '' + lib.concatMapStrings (d: let p = toString d.poort; in
-      lib.concatMapStrings (unit: "iptables -A homelab-lo -p tcp --dport ${p} -m cgroup --path system.slice/${unit}.service -j RETURN\n")
-        [ "caddy" "gatus" "glance" ]
-      + "iptables -A homelab-lo -p tcp --dport ${p} -j REJECT --reject-with tcp-reset\n") alleenCaddy);
+    '' + lib.concatMapStrings (d: let p = toString d.poort; in ''
+      iptables -A homelab-lo -p tcp --dport ${p} -m owner --uid-owner caddy -j RETURN
+      iptables -A homelab-lo -p tcp --dport ${p} -j REJECT --reject-with tcp-reset
+    '') alleenCaddy);
     networking.firewall.extraStopCommands = lib.mkIf (alleenCaddy != [ ]) ''
       iptables -D OUTPUT -o lo -j homelab-lo 2>/dev/null || true
       iptables -F homelab-lo 2>/dev/null || true

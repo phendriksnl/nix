@@ -160,12 +160,18 @@ lib.runTests {
   # op loopback alleen bereikbaar voor Caddy (en de statuschecks), niet voor andere processen op de VM.
   testAlleenCaddyRegels = {
     expr = let t = c.networking.firewall.extraCommands; in
-      builtins.all (p: lib.hasInfix "--dport ${toString p} -m cgroup --path system.slice/caddy.service -j RETURN" t
+      builtins.all (p: lib.hasInfix "--dport ${toString p} -m owner --uid-owner caddy -j RETURN" t
         && lib.hasInfix "--dport ${toString p} -j REJECT" t) [ 4096 4444 8083 ];
     expected = true;
   };
   testAlleenCaddyNietVoorRest = {
     expr = lib.hasInfix "--dport 3000 " c.networking.firewall.extraCommands;
     expected = false;
+  };
+  # Geen cgroup-match: die koppelt aan het cgroup-object en breekt bij herstart/reboot.
+  testAlleenCaddyGeenCgroup = { expr = lib.hasInfix "cgroup" c.networking.firewall.extraCommands; expected = false; };
+  testGatusViaPubliekeUrlVoorAlleenCaddy = {
+    expr = (builtins.head (builtins.filter (e: e.name == "IDE") c.services.gatus.settings.endpoints)).url;
+    expected = "https://ide.test.nl";
   };
 }
