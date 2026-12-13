@@ -52,6 +52,7 @@
       };
 
       nixosModules.basis = ./nixos/basis.nix;
+      nixosModules.homelab = ./nixos/homelab;
 
       # nixos-rebuild switch --flake github:phendriksnl/nix#homelab --target-host root@<ip>
       nixosConfigurations.homelab = lib.nixosSystem {
@@ -60,6 +61,7 @@
         modules = [
           sops-nix.nixosModules.sops
           self.nixosModules.basis
+          self.nixosModules.homelab
           { nixpkgs.config = config; }
           ./nixos/machines/homelab
         ];
@@ -75,6 +77,13 @@
         in
         {
           dev-shell = shell;
+
+          # Unit-tests van de homelab-modules (puur evaluatie).
+          homelab-tests =
+            let fouten = (import ./tests/opties.nix { inherit lib; });
+            in pkgs.runCommand "homelab-tests" { } (
+              if fouten == [ ] then "touch $out"
+              else "echo ${lib.escapeShellArg (builtins.toJSON fouten)}; exit 1");
         } // lib.optionalAttrs (system == "x86_64-linux") {
           # De homelab-VM moet evalueren (bouwen kan zonder KVM niet getest worden).
           homelab-eval = pkgs.writeText "homelab-eval"
