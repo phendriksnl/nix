@@ -12,3 +12,15 @@ Status: in opbouw. Ontwerp: [docs/superpowers/specs/2026-12-13-nix-flake-design.
 plannen in [docs/superpowers/plans/](docs/superpowers/plans/).
 
 Geheimen staan alleen versleuteld (sops-nix) in deze repo.
+
+## Indeling
+
+```
+flake.nix
+├── pakketten/dev.nix  de ene pakketlijst (devShell + Home Manager)
+├── home/              Home Manager-modules
+├── nixos/             basis, homelab-modules, machines
+├── geheimen/          sops-versleutelde geheimen
+├── scripts/           hulpscripts (VM aanmaken e.d.)
+└── docs/
+```
