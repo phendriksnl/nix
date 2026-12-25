@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Incus draait op VM 150 met de web-UI op `incus.<domein>` (login via Authelia-OIDC, alleen homelab_admins) en een volledige HAOS-VM in Incus, bereikbaar op `ha.<domein>`.
+**Goal:** Incus draait op de homelab-VM met de web-UI op `incus.<domein>` (login via Authelia-OIDC, alleen homelab_admins) en een volledige HAOS-VM in Incus, bereikbaar op `ha.<domein>`.
 
 **Architecture:** Incus (NixOS-module, preseed: bridge `incusbr0` 10.200.0.1/24, opslag `dir` op de VM-schijf). Incus luistert alleen op `127.0.0.1:8443` (TLS, eigen cert); Caddy proxyt daarheen via een nieuwe dienstoptie `upstreamTls`. HAOS: versie + hash vast in de flake (`fetchurl`), oneshot `haos-inrichten` maakt de VM alleen als hij ontbreekt (raw-schijf uit de qcow2), vast IP 10.200.0.10 via de bridge; Caddy proxyt `ha.<domein>` → 10.200.0.10:8123. Nested KVM is aanwezig (Proxmox nested=Y, /dev/kvm in de VM).
 

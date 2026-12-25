@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # Maakt de homelab-VM op Proxmox en installeert hem met nixos-anywhere. Geen KVM nodig op deze machine.
-# Gebruik:  scripts/maak-vm.sh <vmid> <proxmox-host> <storage> [schijf-GB]
-#   bv.     scripts/maak-vm.sh 150 root@slachtedyk storage 250
+# Gebruik:  scripts/maak-vm.sh [<vmid> <proxmox-host> <storage> [schijf-GB]]
+#   bv.     scripts/maak-vm.sh 100 root@<proxmox-host> local-lvm 250
+# Zonder argumenten komen de waarden uit MAAK_VM_VMID, MAAK_VM_PVE, MAAK_VM_STORAGE en MAAK_VM_GB, uit de
+# omgeving of uit het lokale, niet-getrackte ${XDG_CONFIG_HOME:-$HOME/.config}/nix/deploy.env
+# (voorbeeld: deploy.env.example). Argumenten gaan voor.
 # Vereist: ssh als root naar de Proxmox-host; de VMID moet vrij zijn.
 # Het IP van VM en installer staat in nixos/machines/homelab/netwerk.nix.
 set -euo pipefail
 
-vmid=${1:?vmid}
-pve=${2:?proxmox-host (bv. root@slachtedyk)}
-storage=${3:?storage (bv. storage)}
-gb=${4:-250}
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/nix/deploy.env"
+# shellcheck source=/dev/null
+[ -f "$conf" ] && . "$conf"
+fout() { echo "maak-vm.sh: $1 ontbreekt (argument, omgeving of $conf; zie deploy.env.example)" >&2; exit 1; }
+
+vmid=${1:-${MAAK_VM_VMID:-}};      [ -n "$vmid" ] || fout "vmid (MAAK_VM_VMID)"
+pve=${2:-${MAAK_VM_PVE:-}};        [ -n "$pve" ] || fout "proxmox-host (MAAK_VM_PVE)"
+storage=${3:-${MAAK_VM_STORAGE:-}}; [ -n "$storage" ] || fout "storage (MAAK_VM_STORAGE)"
+gb=${4:-${MAAK_VM_GB:-250}}
 
 cd "$(dirname "$0")/.."
 ip=$(nix eval --raw .#nixosConfigurations.homelab.config.systemd.network.networks.10-lan.address --apply 'a: builtins.head (builtins.split "/" (builtins.head a))')

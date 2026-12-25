@@ -1,6 +1,6 @@
-# De all-in-one homelab-VM. Alleen hier staan machine-specifieke waarden (VMID, IP).
-# VMID 150, bridge vmbr0, 250 GB schijf; aanmaken + installeren met scripts/maak-vm.sh.
-{ ... }:
+# De all-in-one homelab-VM. Alleen hier staan machine-specifieke waarden (IP in netwerk.nix).
+# Bridge vmbr0, 250 GB schijf; aanmaken + installeren met scripts/maak-vm.sh.
+{ config, lib, ... }:
 {
   imports = [ ./hardware.nix ./netwerk.nix ];
 
@@ -11,7 +11,8 @@
   # Keuze Patrick (2026-12-13): inloggen met alleen wachtwoord, geen TOTP/WebAuthn.
   homelab.auth.beleid = "one_factor";
   # Forgejo-SSH op LAN: kloon-URL met het VM-adres (git.<domein> wijst naar de publieke gateway).
-  services.forgejo.settings.server.SSH_DOMAIN = "10.10.20.150";
+  services.forgejo.settings.server.SSH_DOMAIN =
+    builtins.head (lib.splitString "/" (builtins.head config.systemd.network.networks."10-lan".address));
 
   # Verzamelsite (lab.barfu.nl / dashboard.lab.barfu.nl): projecten en links naar buiten deze machine.
   homelab.overzicht = {

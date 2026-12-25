@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** alle NixOS-diensten uit de spec draaien op VM 150 onder `<sub>.lab.barfu.nl`, elk met één module in `nixos/homelab/diensten/`, inlog via Authelia (OIDC of forward-auth), back-up, tegel en statuscheck automatisch.
+**Goal:** alle NixOS-diensten uit de spec draaien op de homelab-VM onder `<sub>.lab.barfu.nl`, elk met één module in `nixos/homelab/diensten/`, inlog via Authelia (OIDC of forward-auth), back-up, tegel en statuscheck automatisch.
 
 **Architecture:** elke dienstmodule zet `homelab.diensten.<naam>` (datamodel uit plan 2) plus de `services.<x>`-config van nixpkgs, alleen actief als `config.homelab.diensten.<naam>.enable`. Standaard aan (`lib.mkDefault true`), uit te zetten per dienst. OIDC-client-secrets staan één keer in sops (`authelia/oidc/<naam>`); de dienst leest een kopie met `key =` en eigen eigenaar. Incus + HAOS → plan 4 (Incus-UI heeft eigen OIDC/cert-login: apart ontwerp).
 
@@ -107,8 +107,8 @@
 ### Task 9: geheimen, uitrol, gateway, rookproef
 
 - [ ] Alle nieuwe geheimen met `scripts/geheim.sh` (oidc per dienst, app-keys, tokens); `nix flake check` groen.
-- [ ] `nixos-rebuild switch --target-host root@10.10.20.150`; `systemctl --failed` leeg.
-- [ ] Hostlijst `70-homelab.caddy` bijwerken + uitrollen op hetzner (alleen dat bestand).
+- [ ] `nixos-rebuild switch --target-host root@<vm-adres>`; `systemctl --failed` leeg.
+- [ ] Hostlijst `70-homelab.caddy` bijwerken + uitrollen op de publieke gateway (alleen dat bestand).
 - [ ] Rookproef per dienst: `curl https://<sub>.lab.barfu.nl` → 302 naar auth (forward/oidc-login) of 200 (geen); Glance toont alle tegels; Gatus alles groen.
 - [ ] `docs/UITROL.md`: eerste-gebruiker-stappen voor Readeck, The Lounge, Vaultwarden-uitnodiging, Tuwunel-registratietoken, OpenRouter-sleutel.
 - [ ] Commit + push.
