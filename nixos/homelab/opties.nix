@@ -99,7 +99,7 @@ in
       };
       gatewayIp = mkOption {
         type = types.str;
-        default = "10.10.20.10";
+        default = "10.10.20.10";  # projecten-check: ok (bewuste config, zie CLAUDE.md)
         description = "Enige adres waarvan X-Forwarded-* vertrouwd wordt (achter-proxy).";
       };
     };

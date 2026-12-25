@@ -71,7 +71,7 @@ Inhoud lijst = sectie "Dev-deel" van de spec (agents, runtimes, CLI, LSP, hardwa
 **Interfaces:**
 - Consumes: `pakketten/dev.nix`.
 - Produces: `homeModules.dev` met opties `ik.naam :: str`, `ik.email :: str`; zet `home.packages = import ../pakketten/dev.nix pkgs`, `programs.git` (userName/userEmail uit `ik.*`, delta aan), `programs.bash` (zoxide, fzf, aliases `ls=eza`, `cat=bat`, `lg=lazygit`), `programs.direnv` + `nix-direnv`, `programs.zoxide`, `programs.fzf`.
-- Produces: `homeConfigurations.deck` (user `deck`, home `/home/deck`, stateVersion "26.05", `ik.naam = "Patrick Hendriks"`; `ik.email` = no-reply-adres van GitHub, niet het privéadres).
+- Produces: `homeConfigurations.deck` (user `deck`, home `/home/deck`, stateVersion "26.05", `ik.naam = "Patrick Hendriks"`; `ik.email` = no-reply-adres van GitHub, niet het privéadres). <!-- projecten-check: ok -->
 
 - [ ] **Step 1: Failing check:** `checks.x86_64-linux.home-deck = homeConfigurations.deck.activationPackage`.
 - [ ] **Step 2:** `nix flake check` → FAIL.
@@ -97,6 +97,6 @@ Inhoud lijst = sectie "Dev-deel" van de spec (agents, runtimes, CLI, LSP, hardwa
 
 ### Task 5: Publiceren
 
-- [ ] **Step 1:** `grep -rnE '10\.10\.|/home/deck/p2000' .` (plus een zoekactie op het privé-e-mailadres) → geen treffers buiten toegestane plekken.
+- [ ] **Step 1:** `grep -rnE '10\.10\.|/home/deck/p2000' .` (plus een zoekactie op het privé-e-mailadres) → geen treffers buiten toegestane plekken. <!-- projecten-check: ok -->
 - [ ] **Step 2:** `gh repo create phendriksnl/nix --public --source . --push` (al gedaan bij het plannen: dan alleen `git push`).
 - [ ] **Step 3:** Vanaf een schone map: `nix develop github:phendriksnl/nix#dev -c rg --version` → werkt zonder token.

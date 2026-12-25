@@ -229,7 +229,7 @@ lib.runTests {
   };
   testMediamtxAnoniemAlleenLan = {
     expr = (builtins.elemAt c.services.mediamtx.settings.authInternalUsers 1).ips;
-    expected = [ "10.10.0.0/16" "127.0.0.1/32" ];
+    expected = [ "10.10.0.0/16" "127.0.0.1/32" ];  # projecten-check: ok (bewuste config, zie CLAUDE.md)
   };
   testHaUpstream = { expr = with c.homelab.actief.ha; [ upstream poort auth ]; expected = [ "10.200.0.10" 80 "geen" ]; };
   testHaosVersieVast = {

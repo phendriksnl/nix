@@ -50,7 +50,7 @@
 
       homeConfigurations.deck = home-manager.lib.homeManagerConfiguration {
         pkgs = pkgsVoor "x86_64-linux";
-        modules = [ self.homeModules.dev ./home/deck.nix ];
+        modules = [ self.homeModules.dev ./home/deck.nix ];  # projecten-check: ok (bewuste config, zie CLAUDE.md)
       };
 
       nixosModules.basis = ./nixos/basis.nix;
